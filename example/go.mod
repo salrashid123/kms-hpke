@@ -10,6 +10,11 @@ require (
 	github.com/salrashid123/kmshpke/gcpkms v0.0.3
 )
 
+replace (
+	github.com/salrashid123/kmshpke/awskms => ../awskms
+	github.com/salrashid123/kmshpke/gcpkms => ../gcpkms
+)
+
 require (
 	cloud.google.com/go v0.123.0 // indirect
 	cloud.google.com/go/auth v0.24.1-0.20261001053825-dbc26066f70a // indirect

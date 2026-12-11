@@ -17,6 +17,7 @@ Currently supports
 
 * `ML-KEM-768`
 * `ML-KEM-1024`
+* TODO `X-WING` (see [issues/78591](https://github.com/golang/go/issues/78591))
 
 Also see:
 
@@ -53,7 +54,6 @@ import (
 
 var (
 	kmsURI        = flag.String("kmsURI", "projects/core-eso/locations/global/keyRings/kem_kr/cryptoKeys/kem_key_1/cryptoKeyVersions/1", "PrivateKey Key on KMS")
-	encryptedBlob = flag.String("encryptedBlob", "/tmp/encrypted.json", "Encrypted Blob")
 	publicKey     = flag.String("publicKey", "certs/pub-ml-kem-768-public-gcpkms.pem", "Public Key")
 )
 
@@ -67,13 +67,9 @@ var (
 	defer kmsclient.Close()
 
     // create an ecapsulation key
-	encapKey, err := gcpkms.NewEncapsulatorMLKEM768(pubPEMBytes, "", nil)
+	hpkePub, err := gcpkms.NewPublicKey(pubPEMBytes, "", nil)
 	// or retrieve the KMS public key via API
-	//encapKey, err := gcpkms.NewEncapsulatorMLKEM768(nil, *kmsURI, kmsclient)
-
-
-    // Encrypt with the PublicKey
-	hpkePub, err := hpke.NewMLKEMPublicKey(encapKey)
+	//encapKey, err := gcpkms.NewPublicKey(nil, *kmsURI, kmsclient)
 
 	kdf := hpke.HKDFSHA256()
 	aead := hpke.AES256GCM()
@@ -86,7 +82,7 @@ var (
 	fmt.Printf("Encapsulated secret %s\n", base64.StdEncoding.EncodeToString(ciphertext))
 
     // Decrypt with theprivate key
-	decapKey, err := gcpkms.NewDecapsulatorMLKEM768(*kmsURI, kmsclient)
+	decapKey, err := gcpkms.NewDecapsulator(*kmsURI, kmsclient)
 
 	hpkePriv, err := hpke.NewMLKEMPrivateKey(decapKey)
 
@@ -153,11 +149,9 @@ For Direct:
 	defer kmsclient.Close()
 
     // Encrypt
-	encapKey, err := gcpkms.NewEncapsulatorMLKEM768(pubPEMBytes, "", nil)
+	hpkePub, err := gcpkms.NewPublicKey(pubPEMBytes, "", nil)
 	// or
-	//encapKey, err := gcpkms.NewEncapsulatorMLKEM768(pubPEMBytes, *kmsURI, kmsclient)
-
-	hpkePub, err := hpke.NewMLKEMPublicKey(encapKey)
+	//hpkePub, err := gcpkms.NewPublicKey(pubPEMBytes, *kmsURI, kmsclient)
 
 	kdf := hpke.HKDFSHA256()
 	aead := hpke.AES256GCM()
@@ -170,7 +164,7 @@ For Direct:
 	fmt.Printf("Encapsulated secret %s\n", base64.StdEncoding.EncodeToString(ciphertext))
 
     // Decrypt
-	decapKey, err := gcpkms.NewDecapsulatorMLKEM768(*kmsURI, kmsclient)
+	decapKey, err := gcpkms.NewDecapsulator(*kmsURI, kmsclient)
 
 	hpkePriv, err := hpke.NewMLKEMPrivateKey(decapKey)
 
@@ -187,9 +181,7 @@ If you want to use a `Sender/Recipient`:
 	kmsclient, err := kms.NewKeyManagementClient(ctx)
 	defer kmsclient.Close()
 
-	encapKey, err := gcpkms.NewEncapsulatorMLKEM768(pubPEMBytes, "", nil)
-
-	hpkePub, err := hpke.NewMLKEMPublicKey(encapKey)
+	hpkePub, err := gcpkms.NewPublicKey(pubPEMBytes, "", nil)
 
 	kdf := hpke.HKDFSHA256()
 	aead := hpke.AES256GCM()
@@ -270,7 +262,6 @@ import (
 
 var (
 	kmsURI        = flag.String("kmsURI", "arn:aws:kms:us-east-2:291738886548:key/44bf6a95-1106-42bc-b6d8-fe1fc724c3f7", "PrivateKey Key on KMS")
-	encryptedBlob = flag.String("encryptedBlob", "/tmp/encrypted.json", "Encrypted Blob")
 	publicKey     = flag.String("publicKey", "certs/pub-ml-kem-768-public-awskms.pem", "Public Key")
 )
 
@@ -284,9 +275,9 @@ func main() {
 
 	fmt.Println(string(pubPEMBytes))
 
-	encapKey, err := awskms.NewEncapsulatorMLKEM768(pubPEMBytes, "", nil)
+	encapKey, err := awskms.NewDecapsulator(pubPEMBytes, "", nil)
 
-	hpkePub, err := hpke.NewMLKEMPublicKey(encapKey)
+	hpkePub, err := hpke.NewPublicKey(encapKey)
 
 	kdf := hpke.HKDFSHA256()
 	aead := hpke.AES256GCM()
@@ -297,7 +288,7 @@ func main() {
 
 	fmt.Printf("Encapsulated secret %s\n", base64.StdEncoding.EncodeToString(ciphertext))
 
-	decapKey, err := awskms.NewDecapsulatorMLKEM768(*kmsURI, kmsClient)
+	decapKey, err := awskms.NewDecapsulator(*kmsURI, kmsClient)
 
 	hpkePriv, err := hpke.NewMLKEMPrivateKey(decapKey)
 

@@ -42,20 +42,18 @@ func TestGCPKMS768(t *testing.T) {
 
 	defer kmsclient.Close()
 
-	encapKey, err := NewEncapsulatorMLKEM768(pubPEMBytes, gcpkmsKeyURI768, kmsclient)
+	encapKey, err := NewPublicKey(pubPEMBytes, gcpkmsKeyURI768, kmsclient)
 	require.NoError(t, err)
 
-	hpkePub, err := hpke.NewMLKEMPublicKey(encapKey)
-	require.NoError(t, err)
 	kdf := hpke.HKDFSHA256()
 	aead := hpke.AES256GCM()
 	info := []byte("my-app-context")
 
 	plaintext := []byte("secret payload")
-	ciphertext, err := hpke.Seal(hpkePub, kdf, aead, info, plaintext)
+	ciphertext, err := hpke.Seal(encapKey, kdf, aead, info, plaintext)
 	require.NoError(t, err)
 
-	decapKey, err := NewDecapsulatorMLKEM768(gcpkmsKeyURI768, kmsclient)
+	decapKey, err := NewDecapsulator(gcpkmsKeyURI768, kmsclient)
 	require.NoError(t, err)
 
 	hpkePriv, err := hpke.NewMLKEMPrivateKey(decapKey)
@@ -89,10 +87,7 @@ func TestGCPKMS768SenderRecipient(t *testing.T) {
 
 	defer kmsclient.Close()
 
-	encapKey, err := NewEncapsulatorMLKEM768(pubPEMBytes, gcpkmsKeyURI768, kmsclient)
-	require.NoError(t, err)
-
-	hpkePub, err := hpke.NewMLKEMPublicKey(encapKey)
+	encapKey, err := NewPublicKey(pubPEMBytes, gcpkmsKeyURI768, kmsclient)
 	require.NoError(t, err)
 
 	kdf := hpke.HKDFSHA256()
@@ -101,13 +96,13 @@ func TestGCPKMS768SenderRecipient(t *testing.T) {
 
 	plaintext := []byte("secret payload")
 
-	enc, sender, err := hpke.NewSender(hpkePub, kdf, aead, info)
+	enc, sender, err := hpke.NewSender(encapKey, kdf, aead, info)
 	require.NoError(t, err)
 
 	sciphertext, err := sender.Seal(info, plaintext)
 	require.NoError(t, err)
 
-	decapKey, err := NewDecapsulatorMLKEM768(gcpkmsKeyURI768, kmsclient)
+	decapKey, err := NewDecapsulator(gcpkmsKeyURI768, kmsclient)
 	require.NoError(t, err)
 
 	hpkePriv, err := hpke.NewMLKEMPrivateKey(decapKey)
@@ -141,10 +136,7 @@ func TestGCPKMS768RemotePublic(t *testing.T) {
 
 	defer kmsclient.Close()
 
-	encapKey, err := NewEncapsulatorMLKEM768(nil, gcpkmsKeyURI768, kmsclient)
-	require.NoError(t, err)
-
-	hpkePub, err := hpke.NewMLKEMPublicKey(encapKey)
+	encapKey, err := NewPublicKey(nil, gcpkmsKeyURI768, kmsclient)
 	require.NoError(t, err)
 
 	kdf := hpke.HKDFSHA256()
@@ -152,10 +144,10 @@ func TestGCPKMS768RemotePublic(t *testing.T) {
 	info := []byte("my-app-context")
 
 	plaintext := []byte("secret payload")
-	ciphertext, err := hpke.Seal(hpkePub, kdf, aead, info, plaintext)
+	ciphertext, err := hpke.Seal(encapKey, kdf, aead, info, plaintext)
 	require.NoError(t, err)
 
-	decapKey, err := NewDecapsulatorMLKEM768(gcpkmsKeyURI768, kmsclient)
+	decapKey, err := NewDecapsulator(gcpkmsKeyURI768, kmsclient)
 	require.NoError(t, err)
 
 	hpkePriv, err := hpke.NewMLKEMPrivateKey(decapKey)
@@ -189,20 +181,18 @@ func TestGCPKMS1024(t *testing.T) {
 
 	defer kmsclient.Close()
 
-	encapKey, err := NewEncapsulatorMLKEM1024(pubPEMBytes, gcpkmsKeyURI1024, kmsclient)
+	encapKey, err := NewPublicKey(pubPEMBytes, gcpkmsKeyURI768, kmsclient)
 	require.NoError(t, err)
 
-	hpkePub, err := hpke.NewMLKEMPublicKey(encapKey)
-	require.NoError(t, err)
 	kdf := hpke.HKDFSHA256()
 	aead := hpke.AES256GCM()
 	info := []byte("my-app-context")
 
 	plaintext := []byte("secret payload")
-	ciphertext, err := hpke.Seal(hpkePub, kdf, aead, info, plaintext)
+	ciphertext, err := hpke.Seal(encapKey, kdf, aead, info, plaintext)
 	require.NoError(t, err)
 
-	decapKey, err := NewDecapsulatorMLKEM1024(gcpkmsKeyURI1024, kmsclient)
+	decapKey, err := NewDecapsulator(gcpkmsKeyURI1024, kmsclient)
 	require.NoError(t, err)
 
 	hpkePriv, err := hpke.NewMLKEMPrivateKey(decapKey)
@@ -233,10 +223,7 @@ func TestGCPKMS1024RemotePublic(t *testing.T) {
 
 	defer kmsclient.Close()
 
-	encapKey, err := NewEncapsulatorMLKEM1024(nil, gcpkmsKeyURI1024, kmsclient)
-	require.NoError(t, err)
-
-	hpkePub, err := hpke.NewMLKEMPublicKey(encapKey)
+	encapKey, err := NewPublicKey(nil, gcpkmsKeyURI1024, kmsclient)
 	require.NoError(t, err)
 
 	kdf := hpke.HKDFSHA256()
@@ -244,10 +231,10 @@ func TestGCPKMS1024RemotePublic(t *testing.T) {
 	info := []byte("my-app-context")
 
 	plaintext := []byte("secret payload")
-	ciphertext, err := hpke.Seal(hpkePub, kdf, aead, info, plaintext)
+	ciphertext, err := hpke.Seal(encapKey, kdf, aead, info, plaintext)
 	require.NoError(t, err)
 
-	decapKey, err := NewDecapsulatorMLKEM1024(gcpkmsKeyURI1024, kmsclient)
+	decapKey, err := NewDecapsulator(gcpkmsKeyURI1024, kmsclient)
 	require.NoError(t, err)
 
 	hpkePriv, err := hpke.NewMLKEMPrivateKey(decapKey)

@@ -39,13 +39,9 @@ func main() {
 	}
 	defer kmsclient.Close()
 
-	encapKey, err := gcpkms.NewEncapsulatorMLKEM768(pubPEMBytes, "", nil)
+	hpkePub, err := gcpkms.NewPublicKey(pubPEMBytes, "", nil)
 	// or
-	//	encapKey, err := gcpkms.NewEncapsulatorMLKEM768(pubPEMBytes, *kmsURI, kmsclient)
-	if err != nil {
-		panic(err)
-	}
-	hpkePub, err := hpke.NewMLKEMPublicKey(encapKey)
+	//	hpkePub, err := gcpkms.NewPublicKey(pubPEMBytes, *kmsURI, kmsclient)
 	if err != nil {
 		panic(err)
 	}
@@ -62,7 +58,7 @@ func main() {
 
 	fmt.Printf("Encapsulated secret %s\n", base64.StdEncoding.EncodeToString(ciphertext))
 
-	decapKey, err := gcpkms.NewDecapsulatorMLKEM768(*kmsURI, kmsclient)
+	decapKey, err := gcpkms.NewDecapsulator(*kmsURI, kmsclient)
 	if err != nil {
 		panic(err)
 	}

@@ -37,11 +37,7 @@ func main() {
 	}
 	fmt.Println(string(pubPEMBytes))
 
-	encapKey, err := awskms.NewEncapsulatorMLKEM768(pubPEMBytes, "", nil)
-	if err != nil {
-		panic(err)
-	}
-	hpkePub, err := hpke.NewMLKEMPublicKey(encapKey)
+	hpkePub, err := awskms.NewPublicKey(pubPEMBytes, "", nil)
 	if err != nil {
 		panic(err)
 	}
@@ -58,7 +54,7 @@ func main() {
 
 	fmt.Printf("Encapsulated secret %s\n", base64.StdEncoding.EncodeToString(ciphertext))
 
-	decapKey, err := awskms.NewDecapsulatorMLKEM768(*kmsURI, kmsClient)
+	decapKey, err := awskms.NewDecapsulator(*kmsURI, kmsClient)
 	if err != nil {
 		panic(err)
 	}
