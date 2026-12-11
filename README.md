@@ -49,7 +49,7 @@ To encrypt, you need to provide the PEM format of the ML-KEM public key:
 ```golang
 import (
 	kms "cloud.google.com/go/kms/apiv1"
-	"github.com/salrashid123/kmshpke/gcpkms"
+	"github.com/salrashid123/kms-hpke/gcpkms"
 )
 
 var (
@@ -257,7 +257,7 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/service/kms"
-	awskms "github.com/salrashid123/kmshpke/awskms"
+	awskms "github.com/salrashid123/kms-hpke/awskms"
 )
 
 var (
