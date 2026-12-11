@@ -13,7 +13,7 @@ import (
 	kms "cloud.google.com/go/kms/apiv1"
 	"cloud.google.com/go/kms/apiv1/kmspb"
 
-	"github.com/salrashid123/kmshpke"
+	kmshpke "github.com/salrashid123/kms-hpke"
 )
 
 type KMSDecapsulator struct {

@@ -12,7 +12,7 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/service/kms"
-	awskms "github.com/salrashid123/kmshpke/awskms"
+	awskms "github.com/salrashid123/kms-hpke/awskms"
 )
 
 var (

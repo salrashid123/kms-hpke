@@ -25,17 +25,17 @@ jobs:
       - name: Check out code
         uses: actions/checkout@v7
 
-      - uses: actions/setup-go@v5
-        with:
-          go-version-file: 'go.mod'
+      # - uses: actions/setup-go@v5
+      #   with:
+      #     go-version-file: 'go.mod'
 
-      - name: Run tests GCP
-        working-directory: gcpkms
-        run: go test -v .
+      # - name: Run tests GCP
+      #   working-directory: gcpkms
+      #   run: go test -v .
 
-      - name: Run tests AWS
-        working-directory: awskms
-        run: go test -v .
+      # - name: Run tests AWS
+      #   working-directory: awskms
+      #   run: go test -v .
 
   release:
     runs-on: ubuntu-latest

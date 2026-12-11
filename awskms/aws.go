@@ -11,7 +11,7 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/service/kms"
 	"github.com/aws/aws-sdk-go-v2/service/kms/types"
-	"github.com/salrashid123/kmshpke"
+	kmshpke "github.com/salrashid123/kms-hpke"
 )
 
 type KMSDecapsulator struct {

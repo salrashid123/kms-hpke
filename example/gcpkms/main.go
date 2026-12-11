@@ -11,7 +11,7 @@ import (
 
 	kms "cloud.google.com/go/kms/apiv1"
 
-	"github.com/salrashid123/kmshpke/gcpkms"
+	"github.com/salrashid123/kms-hpke/gcpkms"
 )
 
 var (
