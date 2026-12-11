@@ -25,7 +25,7 @@ func main() {
 
 	ctx := context.Background()
 
-	os.Setenv("GOOGLE_APPLICATION_CREDENTIALS", "/home/srashid/gcp_misc/certs/cicd-test-sa.json")
+	//os.Setenv("GOOGLE_APPLICATION_CREDENTIALS", "/path/to/sa.json")
 
 	pubPEMBytes, err := os.ReadFile(*publicKey)
 	if err != nil {

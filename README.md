@@ -13,6 +13,11 @@ This library also supports various cloud provider's KMSs where the private key i
 
 >> NOTE: this library is note supported by Google
 
+Currently supports
+
+* `ML-KEM-768`
+* `ML-KEM-1024`
+
 Also see:
 
 * [NIST Post-Quantum Cryptography Project](https://csrc.nist.gov/Projects/Post-Quantum-Cryptography)
