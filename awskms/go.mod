@@ -2,13 +2,13 @@ module github.com/salrashid123/kms-hpke/awskms
 
 go 1.27.0
 
-// replace github.com/salrashid123/kms-hpke => ../
+replace github.com/salrashid123/kms-hpke => ../
 
 require (
 	github.com/aws/aws-sdk-go-v2/config v1.33.29
 	github.com/aws/aws-sdk-go-v2/service/kms v1.64.0
 	github.com/go-openapi/testify/v2 v2.8.2
-	github.com/salrashid123/kms-hpke v0.0.35
+	github.com/salrashid123/kms-hpke v0.0.37
 )
 
 require (

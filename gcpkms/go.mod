@@ -2,12 +2,12 @@ module github.com/salrashid123/kms-hpke/gcpkms
 
 go 1.27.0
 
-// replace github.com/salrashid123/kmshpke => ../
+replace github.com/salrashid123/kms-hpke => ../
 
 require (
 	cloud.google.com/go/kms v1.37.0
 	github.com/go-openapi/testify/v2 v2.8.2
-	github.com/salrashid123/kms-hpke v0.0.35
+	github.com/salrashid123/kms-hpke v0.0.37
 )
 
 require (
