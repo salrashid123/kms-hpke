@@ -225,7 +225,8 @@ export AWS_ACCESS_KEY_ID=AKIAU-redacted
 export AWS_SECRET_ACCESS_KEY=TJ-Doredacted
 export AWS_REGION="us-east-2"
 
-$ aws kms describe-key --region=us-east-2 --key-id="44bf6a95-1106-42bc-b6d8-fe1fc724c3f7" 
+### for ML-KEM-1768
+$ aws kms describe-key --region=us-east-2 --key-id="arn:aws:kms:us-east-2:291738redacted:key/44bf6a95-1106-42bc-b6d8-fe1fc724c3f7" 
 {
     "KeyMetadata": {
         "AWSAccountId": "2917388redacted",
@@ -239,6 +240,24 @@ $ aws kms describe-key --region=us-east-2 --key-id="44bf6a95-1106-42bc-b6d8-fe1f
         "Origin": "AWS_KMS",
         "KeyManager": "CUSTOMER",
         "CustomerMasterKeySpec": "ML_KEM_768"
+    }
+}
+
+### for ML-KEM-1024
+$ aws kms describe-key --region=us-east-2 --key-id="090b4b6d-d369-49db-b489-9a92877e0b29"
+{
+    "KeyMetadata": {
+        "AWSAccountId": "2917388redacted",
+        "KeyId": "090b4b6d-d369-49db-b489-9a92877e0b29",
+        "Arn": "arn:aws:kms:us-east-2:291738redacted:key/090b4b6d-d369-49db-b489-9a92877e0b29",
+        "CreationDate": "2026-12-11T19:09:30.186000-05:00",
+        "Enabled": true,
+        "Description": "",
+        "KeyUsage": "ENCAPSULATE_DECAPSULATE",
+        "KeyState": "Enabled",
+        "Origin": "AWS_KMS",
+        "KeyManager": "CUSTOMER",
+        "CustomerMasterKeySpec": "ML_KEM_1024"
     }
 }
 

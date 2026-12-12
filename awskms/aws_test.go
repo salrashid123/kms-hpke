@@ -15,6 +15,9 @@ import (
 const (
 	awsconfigkmsKeyURI768 = "arn:aws:kms:us-east-2:291738886548:key/44bf6a95-1106-42bc-b6d8-fe1fc724c3f7"
 	awskmsPublicKey768    = "../example/certs/pub-ml-kem-768-public-awskms.pem"
+
+	awsconfigkmsKeyURI1024 = "arn:aws:kms:us-east-2:291738886548:key/090b4b6d-d369-49db-b489-9a92877e0b29"
+	awskmsPublicKey1024    = "../example/certs/pub-ml-kem-1024-public-awskms.pem"
 )
 
 func TestAWSKMS768(t *testing.T) {
@@ -133,6 +136,47 @@ func TestAWSKMS768RemotePublic(t *testing.T) {
 	require.NoError(t, err)
 
 	decapKey, err := NewDecapsulator(awsconfigkmsKeyURI768, kmsClient)
+	require.NoError(t, err)
+
+	hpkePriv, err := hpke.NewMLKEMPrivateKey(decapKey)
+	require.NoError(t, err)
+
+	recoveredplaintext, err := hpke.Open(hpkePriv, kdf, aead, info, ciphertext)
+	require.NoError(t, err)
+
+	require.True(t, bytes.Equal(recoveredplaintext, plaintext))
+}
+
+func TestAWSKMS1024(t *testing.T) {
+
+	pubPEMBytes, err := os.ReadFile(awskmsPublicKey1024)
+	require.NoError(t, err)
+
+	access_key_id := os.Getenv("CICD_AWS_ACCESS_KEY")
+	access_secret_id := os.Getenv("CICD_AWS_ACCESS_SECRET")
+	aws_region := os.Getenv("CICD_AWS_REGION")
+
+	os.Setenv("AWS_ACCESS_KEY_ID", access_key_id)
+	os.Setenv("AWS_SECRET_ACCESS_KEY", access_secret_id)
+	os.Setenv("AWS_REGION", aws_region)
+
+	cfg, err := config.LoadDefaultConfig(context.TODO())
+	require.NoError(t, err)
+
+	kmsClient := kms.NewFromConfig(cfg)
+
+	encapKey, err := NewPublicKey(pubPEMBytes, awsconfigkmsKeyURI1024, kmsClient)
+	require.NoError(t, err)
+
+	kdf := hpke.HKDFSHA256()
+	aead := hpke.AES256GCM()
+	info := []byte("my-app-context")
+
+	plaintext := []byte("secret payload")
+	ciphertext, err := hpke.Seal(encapKey, kdf, aead, info, plaintext)
+	require.NoError(t, err)
+
+	decapKey, err := NewDecapsulator(awsconfigkmsKeyURI1024, kmsClient)
 	require.NoError(t, err)
 
 	hpkePriv, err := hpke.NewMLKEMPrivateKey(decapKey)
