@@ -1,0 +1,29 @@
+name: Go Test for PQC
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'gcpkms'      
+  pull_request:
+    branches:
+      - main
+
+env:
+  CICD_SA_JSON: ${{ secrets.CICD_SA_JSON }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: 'gcpkms/go.mod'
+
+      - name: Run tests GCP
+        working-directory: gcpkms
+        run: go test -v .
