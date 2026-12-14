@@ -2,7 +2,7 @@ module github.com/salrashid123/kms-hpke/gcpkms
 
 go 1.27.0
 
-// replace github.com/salrashid123/kms-hpke => ../
+//replace github.com/salrashid123/kms-hpke => ../
 
 require (
 	cloud.google.com/go/kms v1.37.0
