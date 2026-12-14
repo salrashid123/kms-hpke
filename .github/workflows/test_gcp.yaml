@@ -1,11 +1,11 @@
-name: Go Test for PQC
+name: Go Test for GCP
 
 on:
   push:
     branches:
       - main
     paths:
-      - './gcpkms'      
+      - gcpkms      
   pull_request:
     branches:
       - main

@@ -1,11 +1,11 @@
-name: Go Test for PQC
+name: Go Test for base
 
 on:
   push:
     branches:
       - main
     paths:
-      - './'
+      - '''
   pull_request:
     branches:
       - main
