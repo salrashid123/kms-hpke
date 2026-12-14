@@ -11,6 +11,12 @@ permissions:
   packages: write # needed for ghcr access
   attestations: write # needed for provenance
 
+env:
+  CICD_SA_JSON: ${{ secrets.CICD_SA_JSON }}
+  CICD_AWS_ACCESS_KEY: ${{ secrets.CICD_AWS_ACCESS_KEY }}    
+  CICD_AWS_ACCESS_SECRET: ${{ secrets.CICD_AWS_ACCESS_SECRET }} 
+  CICD_AWS_REGION: ${{ secrets.CICD_AWS_REGION }} 
+
 
 jobs:
   test:
