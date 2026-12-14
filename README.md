@@ -198,10 +198,10 @@ the KMS URI is `projects/core-eso/locations/global/keyRings/kem_kr/cryptoKeys/ke
 As an example, 
 
 ```bash
-cd example/
-go run gcpkms/main.go \
+cd example/gcpkms/
+go run main.go \
    --kmsURI="projects/core-eso/locations/global/keyRings/kem_kr/cryptoKeys/kem_key_1/cryptoKeyVersions/1" \
-   --publicKey=certs/pub-ml-kem-768-public-gcpkms.pem
+   --publicKey=../certs/pub-ml-kem-768-public-gcpkms.pem
 ```
 
 ## AWS KMS
@@ -310,10 +310,10 @@ the ARN is `"arn:aws:kms:us-east-2:291738886548:key/44bf6a95-1106-42bc-b6d8-fe1f
 As an example,
 
 ```bash
-cd example/
-go run awskms/main.go \
+cd example/awskms/
+go run main.go \
    --kmsURI="arn:aws:kms:us-east-2:291738886548:key/44bf6a95-1106-42bc-b6d8-fe1fc724c3f7" \
-   --publicKey=certs/pub-ml-kem-768-public-awskms.pem
+   --publicKey=../certs/pub-ml-kem-768-public-awskms.pem
 ```
 
 ---

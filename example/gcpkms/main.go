@@ -16,7 +16,7 @@ import (
 
 var (
 	kmsURI    = flag.String("kmsURI", "projects/core-eso/locations/global/keyRings/kem_kr/cryptoKeys/kem_key_1/cryptoKeyVersions/1", "PrivateKey Key on KMS")
-	publicKey = flag.String("publicKey", "certs/pub-ml-kem-768-public-gcpkms.pem", "Public Key")
+	publicKey = flag.String("publicKey", "../certs/pub-ml-kem-768-public-gcpkms.pem", "Public Key")
 )
 
 func main() {

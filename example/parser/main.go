@@ -12,11 +12,11 @@ import (
 )
 
 const (
-	rawPublicKey768  = "certs/pub-ml-kem-768-public.pem"
-	rawPublicKey1024 = "certs/pub-ml-kem-1024-public.pem"
+	rawPublicKey768  = "../certs/pub-ml-kem-768-public.pem"
+	rawPublicKey1024 = "../certs/pub-ml-kem-1024-public.pem"
 
-	rawPrivateKey768  = "certs/priv-ml-kem-768-private.pem"
-	rawPrivateKey1024 = "certs/priv-ml-kem-1024-private.pem"
+	rawPrivateKey768  = "../certs/priv-ml-kem-768-private.pem"
+	rawPrivateKey1024 = "../erts/priv-ml-kem-1024-private.pem"
 )
 
 func main() {

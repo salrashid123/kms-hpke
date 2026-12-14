@@ -17,7 +17,7 @@ import (
 
 var (
 	kmsURI    = flag.String("kmsURI", "arn:aws:kms:us-east-2:291738886548:key/44bf6a95-1106-42bc-b6d8-fe1fc724c3f7", "PrivateKey Key on KMS")
-	publicKey = flag.String("publicKey", "certs/pub-ml-kem-768-public-awskms.pem", "Public Key")
+	publicKey = flag.String("publicKey", "../certs/pub-ml-kem-768-public-awskms.pem", "Public Key")
 )
 
 func main() {
