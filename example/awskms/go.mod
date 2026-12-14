@@ -5,7 +5,7 @@ go 1.27.0
 require (
 	github.com/aws/aws-sdk-go-v2/config v1.33.30
 	github.com/aws/aws-sdk-go-v2/service/kms v1.64.1
-	github.com/salrashid123/kms-hpke/awskms v0.0.39
+	github.com/salrashid123/kms-hpke/awskms v0.0.40
 )
 
 require (
@@ -22,5 +22,5 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/ssooidc v1.45.0 // indirect
 	github.com/aws/aws-sdk-go-v2/service/sts v1.56.1 // indirect
 	github.com/aws/smithy-go v1.29.0 // indirect
-	github.com/salrashid123/kms-hpke v0.0.39 // indirect
+	github.com/salrashid123/kms-hpke v0.0.40 // indirect
 )
