@@ -23,6 +23,9 @@ type KMSDecapsulator struct {
 	encapsulator crypto.Encapsulator
 }
 
+// NewDecapsulator returns crypto.Decapsulator which can be used to Open() a KEM ciphertext
+//
+// You must provide the  KMS URI and an initialized  KMS Client
 func NewDecapsulator(kmsURI string, kmsClient *kms.KeyManagementClient) (crypto.Decapsulator, error) {
 	var pukix kmshpke.SubjectPublicKeyInfo
 	if kmsURI != "" && kmsClient != nil {
@@ -101,6 +104,9 @@ func (k *KMSDecapsulator) Decapsulate(kemCipherText []byte) ([]byte, error) {
 	return resp.SharedSecret, nil
 }
 
+// NewPublicKey returns hpke.PublicKey which can be used to generate a KEM CipherText and SharedSecret
+//
+//	You must *either* provide the PEM format of an ML-KEM Public Key OR KMSURI and KMS CLient.
 func NewPublicKey(publicKey []byte, kmsURI string, kmsClient *kms.KeyManagementClient) (hpke.PublicKey, error) {
 	var pukix kmshpke.SubjectPublicKeyInfo
 	if publicKey != nil {
