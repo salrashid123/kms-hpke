@@ -15,9 +15,8 @@ import (
 )
 
 var (
-	kmsURI        = flag.String("kmsURI", "projects/core-eso/locations/global/keyRings/kem_kr/cryptoKeys/kem_key_1/cryptoKeyVersions/1", "PrivateKey Key on KMS")
-	encryptedBlob = flag.String("encryptedBlob", "/tmp/encrypted.json", "Encrypted Blob")
-	publicKey     = flag.String("publicKey", "certs/pub-ml-kem-768-public-gcpkms.pem", "Public Key")
+	kmsURI    = flag.String("kmsURI", "projects/core-eso/locations/global/keyRings/kem_kr/cryptoKeys/kem_key_1/cryptoKeyVersions/1", "PrivateKey Key on KMS")
+	publicKey = flag.String("publicKey", "certs/pub-ml-kem-768-public-gcpkms.pem", "Public Key")
 )
 
 func main() {
@@ -41,7 +40,7 @@ func main() {
 
 	hpkePub, err := gcpkms.NewPublicKey(pubPEMBytes, "", nil)
 	// or
-	//	hpkePub, err := gcpkms.NewPublicKey(pubPEMBytes, *kmsURI, kmsclient)
+	//	hpkePub, err := gcpkms.NewPublicKey(pubPEMBytes, kmsURI, kmsclient)
 	if err != nil {
 		panic(err)
 	}
@@ -88,6 +87,7 @@ func main() {
 		panic(err)
 	}
 	fmt.Printf("Encapsulated secret %s\n", base64.StdEncoding.EncodeToString(sciphertext))
+
 	recipient, err := hpke.NewRecipient(enc, hpkePriv, kdf, aead, info)
 	if err != nil {
 		panic(err)

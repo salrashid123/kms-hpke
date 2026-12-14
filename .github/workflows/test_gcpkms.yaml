@@ -2,8 +2,10 @@ name: Go Test GCPKMS
 
 on:
   push:
+    branches:
+      - main  
     paths:
-      - './gcpkms'      
+      - 'gcpkms'      
 
 env:
   CICD_SA_JSON: ${{ secrets.CICD_SA_JSON }}
@@ -18,7 +20,6 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: 'go.mod'
-
 
       - name: Run tests GCP
         working-directory: gcpkms
