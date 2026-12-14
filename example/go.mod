@@ -6,9 +6,9 @@ require (
 	cloud.google.com/go/kms v1.37.0
 	github.com/aws/aws-sdk-go-v2/config v1.33.30
 	github.com/aws/aws-sdk-go-v2/service/kms v1.64.1
-	github.com/salrashid123/kms-hpke v0.0.37
-	github.com/salrashid123/kms-hpke/awskms v0.0.37
-	github.com/salrashid123/kms-hpke/gcpkms v0.0.37
+	github.com/salrashid123/kms-hpke v0.0.39
+	github.com/salrashid123/kms-hpke/awskms v0.0.39
+	github.com/salrashid123/kms-hpke/gcpkms v0.0.39
 )
 
 require (
