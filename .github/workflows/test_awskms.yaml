@@ -2,10 +2,8 @@ name: Go Test AWSKMS
 
 on:
   push:
-    branches:
-      - main  
     paths:
-      - 'awskms'      
+      - './awskms'    
 
 env:
   CICD_AWS_ACCESS_KEY: ${{ secrets.CICD_AWS_ACCESS_KEY }}

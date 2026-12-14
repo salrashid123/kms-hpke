@@ -2,10 +2,8 @@ name: Go Test GCPKMS
 
 on:
   push:
-    branches:
-      - main  
     paths:
-      - 'gcpkms'      
+      - './gcpkms' 
 
 env:
   CICD_SA_JSON: ${{ secrets.CICD_SA_JSON }}
