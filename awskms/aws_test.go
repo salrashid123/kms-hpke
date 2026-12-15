@@ -61,7 +61,7 @@ func TestAWSKMS768(t *testing.T) {
 	require.True(t, bytes.Equal(recoveredplaintext, plaintext))
 }
 
-func TestGCPKMS768SenderRecipient(t *testing.T) {
+func TestAWSKMS768SenderRecipient(t *testing.T) {
 
 	pubPEMBytes, err := os.ReadFile(awskmsPublicKey768)
 	require.NoError(t, err)

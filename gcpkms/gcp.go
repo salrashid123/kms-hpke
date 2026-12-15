@@ -9,9 +9,11 @@ import (
 	"encoding/asn1"
 	"encoding/pem"
 	"fmt"
+	"hash/crc32"
 
 	kms "cloud.google.com/go/kms/apiv1"
 	"cloud.google.com/go/kms/apiv1/kmspb"
+	"google.golang.org/protobuf/types/known/wrapperspb"
 
 	kmshpke "github.com/salrashid123/kms-hpke"
 )
@@ -93,9 +95,17 @@ func (k *KMSDecapsulator) Decapsulate(kemCipherText []byte) ([]byte, error) {
 	}
 
 	ctx := context.Background()
+
+	crc32c := func(data []byte) uint32 {
+		t := crc32.MakeTable(crc32.Castagnoli)
+		return crc32.Checksum(data, t)
+	}
+	ciphertextCRC32C := crc32c(kemCipherText)
+
 	resp, err := k.kMSClient.Decapsulate(ctx, &kmspb.DecapsulateRequest{
-		Name:       k.kMSURI,
-		Ciphertext: kemCipherText,
+		Name:             k.kMSURI,
+		Ciphertext:       kemCipherText,
+		CiphertextCrc32C: wrapperspb.Int64(int64(ciphertextCRC32C)),
 	})
 	if err != nil {
 		return nil, fmt.Errorf("kms-hpke: error decapsulating with KMS %v", err)
