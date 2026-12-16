@@ -276,9 +276,7 @@ func main() {
 
 	fmt.Println(string(pubPEMBytes))
 
-	encapKey, err := awskms.NewDecapsulator(pubPEMBytes, "", nil)
-
-	hpkePub, err := hpke.NewPublicKey(encapKey)
+	hpkePub, err := awskms.NewPublicKey(pubPEMBytes, "", nil)
 
 	kdf := hpke.HKDFSHA256()
 	aead := hpke.AES256GCM()
