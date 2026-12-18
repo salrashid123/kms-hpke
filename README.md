@@ -50,16 +50,29 @@ func main() {
 	publicKey := "pub-ml-kem-768-public-gcpkms.pem"
 	kmsURI :=  "projects/core-eso/locations/global/keyRings/kem_kr/cryptoKeys/kem_key_1/cryptoKeyVersions/1"
 
-	// you can usually read the PEM Public KEM key file like this
+	// first step is to get the hpke.PublicKey from the kem public
+
+	// you can do this if you have the mlkem.EncapsulationKey768 already
+	//  or if its provided to you in PEM Public KEM key filem, its a couple more steps
+	// read it from disk
 	pubPEMBytes, err := os.ReadFile(publicKey)
 
-	// then initialize a KMS client
-	kmsclient, err := kms.NewKeyManagementClient(ctx)
-	defer kmsclient.Close()
+	// 1. create an hpke.PublicKey extracted from the subjectPublicKeyInfo
+	hpkePub, err := gcpkms.NewPublicKey(pubPEMBytes, "", nil)	
 
-	// create an ecapsulation key
-	hpkePub, err := gcpkms.NewPublicKey(pubPEMBytes, "", nil)
-	// or retrieve the KMS public key via API
+	// or 
+	// 2. if you have the raw pem for the public encaplusation key
+	//encapsulationBytes, _, err := kmshpke.GetEncapsulationKeyFromSubjectPublicKeyInfoPEM(pubPEMBytes)
+	// parse the encapsulation key from its encoded (this returns mlkem.EncapsulationKey768)
+	//ek, err := mlkem.NewEncapsulationKey768(encapsulationBytes)
+	// now get the the hpke.PublicKey
+	//hpkePub, err := hpke.NewMLKEMPublicKey(ek)
+
+	// or 
+	// 3. if you want, you can recall the hpke.PublicKey using
+	// // the KMS API
+	kmsclient, err := kms.NewKeyManagementClient(ctx)
+	defer kmsclient.Close()	
 	//hpkePub, err := gcpkms.NewPublicKey(nil, kmsURI, kmsclient)
 
 	// encrypt
