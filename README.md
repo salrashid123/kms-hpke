@@ -1,4 +1,4 @@
-# Post Quantum Cryptography crypto/hpke Encryption wrapper for GCP and AWS KMS
+## Post Quantum Cryptography crypto/hpke Encryption wrapper for GCP and AWS KMS
 
 This is a simple go library and which implements  `Hybrid Public Key Encryption (HPKE)` for KMS based PQC keys.
 
@@ -61,12 +61,9 @@ func main() {
 	hpkePub, err := gcpkms.NewPublicKey(pubPEMBytes, "", nil)	
 
 	// or 
-	// 2. if you have the raw bytes to construct a mlkem.EncapsulationKey768
-	//encapsulationBytes, _, err := kmshpke.GetEncapsulationKeyFromSubjectPublicKeyInfoPEM(pubPEMBytes)
-	// parse the encapsulation key from its encoded (this returns mlkem.EncapsulationKey768)
-
+	// 2. if you have the raw bytes for the encapsulation key
 	//ek, err := mlkem.NewEncapsulationKey768(encapsulationBytes)
-	// now get the the hpke.PublicKey
+	// get the the hpke.PublicKey
 	//hpkePub, err := hpke.NewMLKEMPublicKey(ek)
 
 	// or 
