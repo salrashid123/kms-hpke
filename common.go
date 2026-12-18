@@ -121,7 +121,7 @@ func GetSubjectPublicKeyInfoPEMFromEncapsulationKey(in []byte, keyoid asn1.Objec
 			Algorithm: keyoid,
 		},
 		PublicKey: asn1.BitString{
-			BitLength: len(in),
+			BitLength: len(in) * 8,
 			Bytes:     in,
 		},
 	}

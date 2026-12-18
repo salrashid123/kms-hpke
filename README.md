@@ -35,7 +35,7 @@ Also see:
 
 The basic usage to encapsulate (encrypt) and decapsulate (decrypt) using a KMS.
 
-To encrypt, you need to provide the PEM format of the ML-KEM public key:
+To encrypt, you need to provide the raw encapsulation public key bytes or the PEM format of the public key:
 
 ```golang
 import (
@@ -52,23 +52,17 @@ func main() {
 
 	// first step is to get the hpke.PublicKey from the kem public
 
-	// you can do this if you have the mlkem.EncapsulationKey768 already
-	//  or if its provided to you in PEM Public KEM key filem, its a couple more steps
-	// read it from disk
-	pubPEMBytes, err := os.ReadFile(publicKey)
-
-	// 1. create an hpke.PublicKey extracted from the subjectPublicKeyInfo
-	hpkePub, err := gcpkms.NewPublicKey(pubPEMBytes, "", nil)	
-
-	// or 
-	// 2. if you have the raw bytes for the encapsulation key
-	//ek, err := mlkem.NewEncapsulationKey768(encapsulationBytes)
-	// get the the hpke.PublicKey
+	// 1. if you have the raw bytes for the encoded encapsulation key
+	//ek, err := mlkem.NewEncapsulationKey768([]byte("foo"))
 	//hpkePub, err := hpke.NewMLKEMPublicKey(ek)
 
-	// or 
-	// 3. if you want, you can recall the hpke.PublicKey using
-	// // the KMS API
+	// 2. if its provided to you in PEM Public KEM key file
+	//    create an hpke.PublicKey extracted from the subjectPublicKeyInfo
+
+	pubPEMBytes, err := os.ReadFile(publicKey)
+	hpkePub, err := gcpkms.NewPublicKey(pubPEMBytes, "", nil)	
+
+	// 3. if you want, you can recall the hpke.PublicKey using the KMS API
 	kmsclient, err := kms.NewKeyManagementClient(ctx)
 	defer kmsclient.Close()	
 	//hpkePub, err := gcpkms.NewPublicKey(nil, kmsURI, kmsclient)
