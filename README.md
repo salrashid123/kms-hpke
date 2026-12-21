@@ -1,6 +1,6 @@
 ## Post Quantum Cryptography crypto/hpke Encryption wrapper for GCP and AWS KMS
 
-This is a simple go library and which implements  `Hybrid Public Key Encryption (HPKE)` for KMS based PQC keys.
+This is a simple go library and which adds KMS based PQC key support for `crypto/hpke` (`Hybrid Public Key Encryption (HPKE)`)
 
 You can use this to perform basic Hybrid Encryption (HPKE) where the encapsulation protocol utilizes a Post Quantum algorithm like `ML-KEM` (and eventually hybrid `X-WING`)
 
@@ -17,7 +17,7 @@ Currently supports
 
 * `ML-KEM-768`
 * `ML-KEM-1024`
-* TODO `X-WING` (see [issues/78591](https://github.com/golang/go/issues/78591))
+* TODO `X-WING` (see [issues/78591](https://github.com/golang/go/issues/78591); if you want hpke+gcpkms without `crypto/hpke` use, see example [here](https://github.com/salrashid123/pqc_scratchpad/blob/main/mlkem/gcp_kms_xwing_hpke/main.go)
 
 Also see:
 
