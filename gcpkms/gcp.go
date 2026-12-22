@@ -221,3 +221,43 @@ func Open(kmsURI string, kmsClient *kms.KeyManagementClient, kem hpke.KEM, kdf h
 	}
 	return openedFromSS, nil
 }
+
+// function which directly opens a ciphertext with a recipient context and AAD
+func OpenWithAAD(enc []byte, kmsURI string, kmsClient *kms.KeyManagementClient, kem hpke.KEM, kdf hpke.KDF, aead hpke.AEAD, info []byte, ciphertext []byte, aad []byte) ([]byte, error) {
+	var encSize int
+	switch kem.ID() {
+	case hpke.MLKEM768().ID():
+		encSize = mlkem.CiphertextSize768
+	case hpke.MLKEM1024().ID():
+		encSize = mlkem.CiphertextSize1024
+	case hpke.MLKEM768X25519().ID():
+		encSize = mlkem.CiphertextSize768 + curve25519.PointSize
+	default:
+		return nil, fmt.Errorf("Unsupported KEM %d", kem.ID())
+	}
+
+	if len(enc) < encSize {
+		return nil, fmt.Errorf("ciphertext too short, expected %d", encSize)
+	}
+
+	e, _ := enc[:encSize], enc[encSize:]
+
+	ctx := context.Background()
+	resp, err := kmsClient.Decapsulate(ctx, &kmspb.DecapsulateRequest{
+		Name:       kmsURI,
+		Ciphertext: e,
+	})
+	if err != nil {
+		return nil, err
+	}
+	ctxFromSS, err := kmshpke.KeyScheduleBase(kem, kdf, aead, resp.SharedSecret, info)
+	if err != nil {
+		return nil, err
+	}
+
+	openedFromSS, err := ctxFromSS.Open(aad, ciphertext)
+	if err != nil {
+		return nil, err
+	}
+	return openedFromSS, nil
+}

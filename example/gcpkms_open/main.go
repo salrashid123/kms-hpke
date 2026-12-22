@@ -67,15 +67,14 @@ func main() {
 
 	// use crypto/hpke to encrypt
 	kem, kdf, aead := hpke.MLKEM768X25519(), hpke.HKDFSHA256(), hpke.AES256GCM()
-	{
-		publicKey, err := kem.NewPublicKey(pukixFile.PublicKey.Bytes)
-		if err != nil {
-			log.Fatalf("error getting public key: %v", err)
-		}
-		ct, err = hpke.Seal(publicKey, kdf, aead, info, dataToEncrypt)
-		if err != nil {
-			log.Fatalf("error encrypting: %v", err)
-		}
+
+	publicKey, err := kem.NewPublicKey(pukixFile.PublicKey.Bytes)
+	if err != nil {
+		log.Fatalf("error getting public key: %v", err)
+	}
+	ct, err = hpke.Seal(publicKey, kdf, aead, info, dataToEncrypt)
+	if err != nil {
+		log.Fatalf("error encrypting: %v", err)
 	}
 
 	fmt.Printf("CipherText %s\n", base64.StdEncoding.EncodeToString(ct))
@@ -87,4 +86,24 @@ func main() {
 
 	fmt.Printf("PlainText: %s\n", string(recoveredplaintext))
 
+	// Test with sender, recipient and AAD
+
+	aad := []byte("myaad")
+
+	enc, sender, err := hpke.NewSender(publicKey, kdf, aead, info)
+	if err != nil {
+		log.Fatalf("error creating sender: %v", err)
+	}
+
+	ciphertext, err := sender.Seal(aad, dataToEncrypt)
+	if err != nil {
+		log.Fatalf("error sealing with sender: %v", err)
+	}
+
+	dec, err := gcpkms.OpenWithAAD(enc, *kmsURI, kmsclient, kem, kdf, aead, info, ciphertext, aad)
+	if err != nil {
+		log.Fatalf("error opening with recipient: %v", err)
+	}
+
+	fmt.Printf("PlainText as recipient: %s\n", string(dec))
 }

@@ -377,6 +377,28 @@ func main() {
 
 	recoveredplaintext, err := gcpkms.Open(*kmsURI, kmsclient, kem, kdf, aead, info, ct)
 	fmt.Printf("PlainText: %s\n", string(recoveredplaintext))
+
+	// with sender and AAD recipient
+
+	// aad := []byte("myaad")
+
+	// enc, sender, err := hpke.NewSender(publicKey, kdf, aead, info)
+	// if err != nil {
+	// 	log.Fatalf("error creating sender: %v", err)
+	// }
+
+	// ciphertext, err := sender.Seal(aad, dataToEncrypt)
+	// if err != nil {
+	// 	log.Fatalf("error sealing with sender: %v", err)
+	// }
+
+	// dec, err := gcpkms.OpenWithAAD(enc, *kmsURI, kmsclient, kem, kdf, aead, info, ciphertext, aad)
+	// if err != nil {
+	// 	log.Fatalf("error opening with recipient: %v", err)
+	// }
+
+	// fmt.Printf("PlainText as recipient: %s\n", string(dec))
+
 }
 ```
 
