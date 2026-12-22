@@ -9,14 +9,6 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-const (
-	xrawPublicKey768  = "./example/certs/pub-ml-kem-768-public.pem"
-	xrawPublicKey1024 = "./example/certs/pub-ml-kem-1024-public.pem"
-
-	xrawPrivateKey768  = "./example/certs/priv-ml-kem-768-private.pem"
-	xrawPrivateKey1024 = "./example/certs/priv-ml-kem-1024-private.pem"
-)
-
 func TestKeySchedule(t *testing.T) {
 
 	// https://hpkewg.github.io/hpke-pq/draft-ietf-hpke-pq.html#appendix-A.2
