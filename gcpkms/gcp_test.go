@@ -4,12 +4,15 @@ import (
 	"bytes"
 	"context"
 	"crypto/hpke"
+	"encoding/asn1"
+	"encoding/pem"
 	"os"
 	"path/filepath"
 	"testing"
 
 	kms "cloud.google.com/go/kms/apiv1"
 	"github.com/go-openapi/testify/v2/require"
+	kmshpke "github.com/salrashid123/kms-hpke"
 )
 
 const (
@@ -18,6 +21,9 @@ const (
 
 	gcpkmsKeyURI1024    = "projects/core-eso/locations/global/keyRings/kem_kr/cryptoKeys/kem_key_2/cryptoKeyVersions/1"
 	gcpkmsPublicKey1024 = "../example/certs/pub-ml-kem-1024-public-gcpkms.pem"
+
+	gcpkmsKeyURIXWING    = "projects/core-eso/locations/global/keyRings/kem_kr/cryptoKeys/kem_key_3/cryptoKeyVersions/1"
+	gcpkmsPublicKeyXWING = "../example/certs/pub-ml-kem-768-xwing-public-gcpkms.pem"
 )
 
 func TestGCPKMS768(t *testing.T) {
@@ -244,4 +250,75 @@ func TestGCPKMS1024RemotePublic(t *testing.T) {
 	require.NoError(t, err)
 
 	require.True(t, bytes.Equal(recoveredplaintext, plaintext))
+}
+
+// Open(kmsURI string, kmsClient *kms.KeyManagementClient, kem hpke.KEM, kdf hpke.KDF, aead hpke.AEAD, info, ciphertext []byte) ([]byte, error) {
+func TestDirect(t *testing.T) {
+	// Define the combinations
+	tests := []struct {
+		name    string
+		keyFile string
+		keyURI  string
+		kem     hpke.KEM
+		kdf     hpke.KDF
+		aead    hpke.AEAD
+	}{
+		{name: "mlkem768_hkdfsha256_aesgcm256", keyFile: gcpkmsPublicKey768, keyURI: gcpkmsKeyURI768, kem: hpke.MLKEM768(), kdf: hpke.HKDFSHA256(), aead: hpke.AES256GCM()},
+		{name: "mlkem768_hkdfsha512_aesgcm256", keyFile: gcpkmsPublicKey768, keyURI: gcpkmsKeyURI768, kem: hpke.MLKEM768(), kdf: hpke.HKDFSHA512(), aead: hpke.AES256GCM()},
+		{name: "mlkem768_hkdfsha256_aesgcm128", keyFile: gcpkmsPublicKey768, keyURI: gcpkmsKeyURI768, kem: hpke.MLKEM768(), kdf: hpke.HKDFSHA256(), aead: hpke.AES128GCM()},
+
+		{name: "mlkem1024_hkdfsha256_aesgcm256", keyFile: gcpkmsPublicKey1024, keyURI: gcpkmsKeyURI1024, kem: hpke.MLKEM1024(), kdf: hpke.HKDFSHA256(), aead: hpke.AES256GCM()},
+		{name: "xwing768_hkdfsha256_aesgcm256", keyFile: gcpkmsPublicKeyXWING, keyURI: gcpkmsKeyURIXWING, kem: hpke.MLKEM768X25519(), kdf: hpke.HKDFSHA256(), aead: hpke.AES256GCM()},
+	}
+
+	ctx := context.Background()
+
+	saJSON := os.Getenv("CICD_SA_JSON")
+
+	tempDir := t.TempDir()
+	filePath := filepath.Join(tempDir, "cert.json")
+
+	err := os.WriteFile(filePath, []byte(saJSON), 0644)
+	require.NoError(t, err)
+
+	os.Setenv("GOOGLE_APPLICATION_CREDENTIALS", filePath)
+
+	kmsclient, err := kms.NewKeyManagementClient(ctx)
+	require.NoError(t, err)
+
+	defer kmsclient.Close()
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+
+			pubPEMBytes, err := os.ReadFile(tc.keyFile)
+			require.NoError(t, err)
+
+			pubPEMblock, rest := pem.Decode([]byte(pubPEMBytes))
+			require.Zero(t, len(rest))
+
+			var pukixFile kmshpke.SubjectPublicKeyInfo
+
+			rest, err = asn1.Unmarshal(pubPEMblock.Bytes, &pukixFile)
+			require.NoError(t, err)
+			require.Zero(t, len(rest))
+
+			var ct []byte
+			var dataToEncrypt = []byte("some data to encrpt with hpke")
+			info := []byte("example")
+
+			kem, kdf, aead := tc.kem, tc.kdf, tc.aead
+			{
+				publicKey, err := kem.NewPublicKey(pukixFile.PublicKey.Bytes)
+				require.NoError(t, err)
+				ct, err = hpke.Seal(publicKey, kdf, aead, info, dataToEncrypt)
+				require.NoError(t, err)
+			}
+
+			recoveredplaintext, err := Open(tc.keyURI, kmsclient, kem, kdf, aead, info, ct)
+			require.NoError(t, err)
+
+			require.True(t, bytes.Equal(recoveredplaintext, dataToEncrypt))
+		})
+	}
 }

@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto"
 	"crypto/hpke"
+
 	"crypto/mlkem"
 	"crypto/x509/pkix"
 	"encoding/asn1"
@@ -13,6 +14,7 @@ import (
 
 	kms "cloud.google.com/go/kms/apiv1"
 	"cloud.google.com/go/kms/apiv1/kmspb"
+	"golang.org/x/crypto/curve25519"
 	"google.golang.org/protobuf/types/known/wrapperspb"
 
 	kmshpke "github.com/salrashid123/kms-hpke"
@@ -177,4 +179,45 @@ func NewPublicKey(publicKey []byte, kmsURI string, kmsClient *kms.KeyManagementC
 	} else {
 		return nil, fmt.Errorf("kms-hpke: error unsupported algorithm %s", pukix.Algorithm.Algorithm)
 	}
+}
+
+// function which directly opens a ciphertext
+func Open(kmsURI string, kmsClient *kms.KeyManagementClient, kem hpke.KEM, kdf hpke.KDF, aead hpke.AEAD, info, ciphertext []byte) ([]byte, error) {
+
+	var encSize int
+	switch kem.ID() {
+	case hpke.MLKEM768().ID():
+		encSize = mlkem.CiphertextSize768
+	case hpke.MLKEM1024().ID():
+		encSize = mlkem.CiphertextSize1024
+	case hpke.MLKEM768X25519().ID():
+		encSize = mlkem.CiphertextSize768 + curve25519.PointSize
+	default:
+		return nil, fmt.Errorf("Unsupported KEM %d", kem.ID())
+	}
+
+	if len(ciphertext) < encSize {
+		return nil, fmt.Errorf("ciphertext too short, expected %d", encSize)
+	}
+
+	enc, ctPart := ciphertext[:encSize], ciphertext[encSize:]
+
+	ctx := context.Background()
+	resp, err := kmsClient.Decapsulate(ctx, &kmspb.DecapsulateRequest{
+		Name:       kmsURI,
+		Ciphertext: enc,
+	})
+	if err != nil {
+		return nil, err
+	}
+	ctxFromSS, err := kmshpke.KeyScheduleBase(kem, kdf, aead, resp.SharedSecret, info)
+	if err != nil {
+		return nil, err
+	}
+
+	openedFromSS, err := ctxFromSS.Open(nil, ctPart)
+	if err != nil {
+		return nil, err
+	}
+	return openedFromSS, nil
 }

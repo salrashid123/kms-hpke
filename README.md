@@ -17,7 +17,7 @@ Currently supports
 
 * `ML-KEM-768`
 * `ML-KEM-1024`
-* TODO `X-WING` (see [issues/78591](https://github.com/golang/go/issues/78591); if you want hpke+gcpkms without `crypto/hpke` use, see example [here](https://github.com/salrashid123/pqc_scratchpad/blob/main/mlkem/gcp_kms_xwing_hpke/main.go)
+* TODO `X-WING` (see [issues/78591](https://github.com/golang/go/issues/78591) and section below `XWING Hybrid KEM`
 
 Also see:
 
@@ -315,6 +315,58 @@ go run main.go \
 ```
 
 ---
+
+## XWING Hybrid KEM
+
+Currently, `crypto/hpke` does not support offloading XWING type keys ([issues/78591](https://github.com/golang/go/issues/78591)).
+
+So if you really want to use xwing with this library until upstream support is provided, you can manaully extract the XWIGN shared secret using KMS and run a key schedule.
+
+For example, 
+
+```golang
+import (
+	kms "cloud.google.com/go/kms/apiv1"
+
+	kmshpke "github.com/salrashid123/kms-hpke"
+	"github.com/salrashid123/kms-hpke/gcpkms"
+)
+
+var (
+	// xwing
+	kmsURI    = flag.String("kmsURI", "projects/core-eso/locations/global/keyRings/kem_kr/cryptoKeys/kem_key_3/cryptoKeyVersions/1", "PrivateKey Key on KMS")
+	publicKey = flag.String("publicKey", "../certs/pub-ml-kem-768-xwing-public-gcpkms.pem", "Public Key")
+)
+
+func main() {
+	pubPEMBytes, err := os.ReadFile(*publicKey)
+	kmsclient, err := kms.NewKeyManagementClient(ctx)
+	defer kmsclient.Close()
+
+	var pukixFile kmshpke.SubjectPublicKeyInfo
+	pubPEMblock, rest := pem.Decode([]byte(pubPEMBytes))
+
+
+	_, err := asn1.Unmarshal(pubPEMblock.Bytes, &pukixFile)
+
+	var ct []byte
+	var dataToEncrypt = []byte("some data to encrpt with hpke")
+	info := []byte("example")
+
+	kem, kdf, aead := hpke.MLKEM768X25519(), hpke.HKDFSHA256(), hpke.AES256GCM()
+	{
+		publicKey, err := kem.NewPublicKey(pukixFile.PublicKey.Bytes)
+
+		ct, err = hpke.Seal(publicKey, kdf, aead, info, dataToEncrypt)
+	}
+
+	fmt.Printf("CipherText %s\n", base64.StdEncoding.EncodeToString(ct))
+
+	recoveredplaintext, err := gcpkms.Open(*kmsURI, kmsclient, kem, kdf, aead, info, ct)
+	fmt.Printf("PlainText: %s\n", string(recoveredplaintext))
+}
+```
+
 
 ## PEM Key Conversion
 
