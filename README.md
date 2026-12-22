@@ -2,7 +2,7 @@
 
 This is a simple go library and which adds KMS based PQC key support for `crypto/hpke` (`Hybrid Public Key Encryption (HPKE)`)
 
-You can use this to perform basic Hybrid Encryption (HPKE) where the encapsulation protocol utilizes a Post Quantum algorithm like `ML-KEM` (and eventually hybrid `X-WING`)
+You can use this to perform basic Hybrid Encryption (HPKE) where the encapsulation protocol utilizes a Post Quantum algorithm like `ML-KEM` and  `X-WING*`
 
 It uses the standard `go1.26+` [crypto/mlkem](https://pkg.go.dev/crypto/mlkem@go1.26.0) library formatted for to be compatible with [crypto/hpke](https://pkg.go.dev/crypto/hpke@go1.26.0). 
 
@@ -18,6 +18,16 @@ Currently supports
 * `ML-KEM-768`
 * `ML-KEM-1024`
 * TODO `X-WING` (see [issues/78591](https://github.com/golang/go/issues/78591) and section below `XWING Hybrid KEM`
+
+---
+
+* [Usage](#usage)
+* [GCP KMS](#gcp-kms)
+* [AWS KMS](#aws-kms)
+* [XWING Hybrid KEM](#xwing-hybrid-kem)
+* [PEM Key Conversion](#pem-key-conversion)
+
+---
 
 Also see:
 
@@ -320,7 +330,7 @@ go run main.go \
 
 Currently, `crypto/hpke` does not support offloading XWING type keys ([issues/78591](https://github.com/golang/go/issues/78591)).
 
-So if you really want to use xwing with this library until upstream support is provided, you can manaully extract the XWIGN shared secret using KMS and run a key schedule.
+So if you really want to use xwing with this library until upstream support is provided, you can manaully extract the `XWING` shared secret using KMS and run a key schedule.
 
 For example, 
 
@@ -353,6 +363,7 @@ func main() {
 	var dataToEncrypt = []byte("some data to encrpt with hpke")
 	info := []byte("example")
 
+	// encrypt using a set of KEM, KDF, AEAD
 	kem, kdf, aead := hpke.MLKEM768X25519(), hpke.HKDFSHA256(), hpke.AES256GCM()
 	{
 		publicKey, err := kem.NewPublicKey(pukixFile.PublicKey.Bytes)
@@ -361,6 +372,8 @@ func main() {
 	}
 
 	fmt.Printf("CipherText %s\n", base64.StdEncoding.EncodeToString(ct))
+
+	// now decrypt using the same KEM, KDF, AEAD but now use gcpkms.Open()
 
 	recoveredplaintext, err := gcpkms.Open(*kmsURI, kmsclient, kem, kdf, aead, info, ct)
 	fmt.Printf("PlainText: %s\n", string(recoveredplaintext))
