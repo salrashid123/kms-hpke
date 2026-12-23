@@ -1,6 +1,7 @@
 package main
 
 import (
+	"crypto/hpke"
 	"crypto/mlkem"
 	"encoding/base64"
 
@@ -93,4 +94,27 @@ func main() {
 	fmt.Printf("senderSharedSecret %s\n", base64.StdEncoding.EncodeToString(senderSharedSecret))
 	fmt.Printf("recoverdSharedSecret %s\n", base64.StdEncoding.EncodeToString(recoveredSharedSecret))
 
+	/// now do hpke encryption/decryption
+
+	k, h, a := hpke.MLKEM768(), hpke.HKDFSHA256(), hpke.AES256GCM()
+
+	pk, err := k.NewPublicKey(puk)
+	if err != nil {
+		panic(err)
+	}
+	ct, err := hpke.Seal(pk, h, a, []byte("ctx"), []byte("secret"))
+	if err != nil {
+		panic(err)
+	}
+
+	pdk, err := k.NewPrivateKey(prk)
+	if err != nil {
+		panic(err)
+	}
+	pt, err := hpke.Open(pdk, h, a, []byte("ctx"), ct)
+	if err != nil {
+		panic(err)
+	}
+
+	fmt.Printf("decrypting using standard hpke: %s\n", string(pt))
 }

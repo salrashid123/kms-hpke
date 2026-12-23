@@ -349,27 +349,27 @@ var (
 )
 
 func main() {
+	// first get the hybrid key
 	pubPEMBytes, err := os.ReadFile(*publicKey)
-	kmsclient, err := kms.NewKeyManagementClient(ctx)
-	defer kmsclient.Close()
 
 	var pukixFile kmshpke.SubjectPublicKeyInfo
 	pubPEMblock, rest := pem.Decode([]byte(pubPEMBytes))
 
-
 	_, err := asn1.Unmarshal(pubPEMblock.Bytes, &pukixFile)
 
-	var ct []byte
+	// initialize the KMS client
+	kmsclient, err := kms.NewKeyManagementClient(ctx)
+	defer kmsclient.Close()
+
 	var dataToEncrypt = []byte("some data to encrpt with hpke")
 	info := []byte("example")
 
 	// encrypt using a set of KEM, KDF, AEAD
 	kem, kdf, aead := hpke.MLKEM768X25519(), hpke.HKDFSHA256(), hpke.AES256GCM()
-	{
-		publicKey, err := kem.NewPublicKey(pukixFile.PublicKey.Bytes)
 
-		ct, err = hpke.Seal(publicKey, kdf, aead, info, dataToEncrypt)
-	}
+	publicKey, err := kem.NewPublicKey(pukixFile.PublicKey.Bytes)
+
+	ct, err := hpke.Seal(publicKey, kdf, aead, info, dataToEncrypt)
 
 	fmt.Printf("CipherText %s\n", base64.StdEncoding.EncodeToString(ct))
 
@@ -453,13 +453,3 @@ Attributes ::= SET OF Attribute
 See:
 
 * [Openssl Key Formats](https://github.com/salrashid123/pqc_scratchpad/tree/90f6bbb670adc412f3c5c83b977489c94d967998#openssl-key-formats)
-
-To generate a `seed-only` key with openssl:
-
-```bash
-openssl genpkey  -algorithm mlkem768    -provparam ml-kem.output_formats=seed-only    -out priv-ml-kem-768-private.pem 
-openssl pkey  -in priv-ml-kem-768-private.pem  -pubout -out pub-ml-kem-768-public.pem
-
-openssl genpkey  -algorithm mlkem1024    -provparam ml-kem.output_formats=seed-only    -out priv-ml-kem-1024-private.pem 
-openssl pkey  -in priv-ml-kem-1024-private.pem  -pubout -out pub-ml-kem-1024-public.pem 
-```

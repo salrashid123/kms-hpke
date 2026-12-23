@@ -65,7 +65,10 @@ func main() {
 	var dataToEncrypt = []byte("some data to encrpt with hpke")
 	info := []byte("example")
 
-	// use crypto/hpke to encrypt
+	// for mlkem768
+	// kem, kdf, aead := hpke.MLKEM768(), hpke.HKDFSHA256(), hpke.AES256GCM()
+
+	// use crypto/hpke to encrypt xwing
 	kem, kdf, aead := hpke.MLKEM768X25519(), hpke.HKDFSHA256(), hpke.AES256GCM()
 
 	publicKey, err := kem.NewPublicKey(pukixFile.PublicKey.Bytes)

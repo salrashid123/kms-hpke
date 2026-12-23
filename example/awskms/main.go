@@ -51,7 +51,7 @@ func main() {
 		panic(err)
 	}
 
-	fmt.Printf("Encapsulated secret %s\n", base64.StdEncoding.EncodeToString(ciphertext))
+	fmt.Printf("encrypted secret %s\n", base64.StdEncoding.EncodeToString(ciphertext))
 
 	decapKey, err := awskms.NewDecapsulator(*kmsURI, kmsClient)
 	if err != nil {
@@ -68,7 +68,7 @@ func main() {
 		panic(err)
 	}
 
-	fmt.Printf("Decapsulated: %s\n", string(recoveredplaintext))
+	fmt.Printf("decrypted: %s\n", string(recoveredplaintext))
 
 	/// *************************
 
@@ -78,21 +78,24 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
-	sciphertext, err := sender.Seal(info, []byte("secret message"))
+
+	aad := []byte("myaad")
+
+	sciphertext, err := sender.Seal(aad, []byte("secret message"))
 	if err != nil {
 		panic(err)
 	}
-	fmt.Printf("Encapsulated secret %s\n", base64.StdEncoding.EncodeToString(sciphertext))
+	fmt.Printf("encrpted secret %s\n", base64.StdEncoding.EncodeToString(sciphertext))
 
 	recipient, err := hpke.NewRecipient(enc, hpkePriv, kdf, aead, info)
 	if err != nil {
 		panic(err)
 	}
-	cplaintext, err := recipient.Open(info, sciphertext)
+	cplaintext, err := recipient.Open(aad, sciphertext)
 	if err != nil {
 		panic(err)
 	}
 
-	fmt.Printf("Decapsulated: %s\n", string(cplaintext))
+	fmt.Printf("decrypted with open: %s\n", string(cplaintext))
 
 }
