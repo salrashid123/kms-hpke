@@ -86,7 +86,7 @@ func main() {
 	plaintext := []byte("secret payload")
 	ciphertext, err := hpke.Seal(hpkePub, kdf, aead, info, plaintext)
 
-	fmt.Printf("Encapsulated secret %s\n", base64.StdEncoding.EncodeToString(ciphertext))
+	fmt.Printf("Encrypted: %s\n", base64.StdEncoding.EncodeToString(ciphertext))
 
 	// decrypt
 	decapKey, err := gcpkms.NewDecapsulator(kmsURI, kmsclient)
@@ -95,7 +95,7 @@ func main() {
 
 	recoveredplaintext, err := hpke.Open(hpkePriv, kdf, aead, info, ciphertext)
 
-	fmt.Printf("Decapsulated: %s\n", string(recoveredplaintext))
+	fmt.Printf("Decrypted: %s\n", string(recoveredplaintext))
 }
 ```
 
@@ -163,7 +163,7 @@ The full example would be
 	plaintext := []byte("secret payload")
 	ciphertext, err := hpke.Seal(hpkePub, kdf, aead, info, plaintext)
 
-	fmt.Printf("Encapsulated secret %s\n", base64.StdEncoding.EncodeToString(ciphertext))
+	fmt.Printf("Encrypted %s\n", base64.StdEncoding.EncodeToString(ciphertext))
 
 	// Decrypt
 	decapKey, err := gcpkms.NewDecapsulator(kmsURI, kmsclient)
@@ -172,7 +172,7 @@ The full example would be
 
 	recoveredplaintext, err := hpke.Open(hpkePriv, kdf, aead, info, ciphertext)
 
-	fmt.Printf("Decapsulated: %s\n", string(recoveredplaintext))
+	fmt.Printf("Decrypted: %s\n", string(recoveredplaintext))
 ```
 
 If you want to use a `Sender/Recipient`:
@@ -194,13 +194,13 @@ If you want to use a `Sender/Recipient`:
 
 	sciphertext, err := sender.Seal(info, []byte("secret message"))
 
-	fmt.Printf("Encapsulated secret %s\n", base64.StdEncoding.EncodeToString(sciphertext))
+	fmt.Printf("Encrypted secret %s\n", base64.StdEncoding.EncodeToString(sciphertext))
 
 	recipient, err := hpke.NewRecipient(enc, hpkePriv, kdf, aead, info)
 
 	cplaintext, err := recipient.Open(info, sciphertext)
 
-	fmt.Printf("Decapsulated: %s\n", string(cplaintext))
+	fmt.Printf("Decrypted: %s\n", string(cplaintext))
 ```
 
 the KMS URI is `projects/core-eso/locations/global/keyRings/kem_kr/cryptoKeys/kem_key_1/cryptoKeyVersions/1 `
@@ -301,7 +301,7 @@ func main() {
 	plaintext := []byte("secret payload")
 	ciphertext, err := hpke.Seal(hpkePub, kdf, aead, info, plaintext)
 
-	fmt.Printf("Encapsulated secret %s\n", base64.StdEncoding.EncodeToString(ciphertext))
+	fmt.Printf("Encrypted %s\n", base64.StdEncoding.EncodeToString(ciphertext))
 
 	decapKey, err := awskms.NewDecapsulator(kmsURI, kmsClient)
 
@@ -309,7 +309,7 @@ func main() {
 
 	recoveredplaintext, err := hpke.Open(hpkePriv, kdf, aead, info, ciphertext)
 
-	fmt.Printf("Decapsulated: %s\n", string(recoveredplaintext))
+	fmt.Printf("Decrypted: %s\n", string(recoveredplaintext))
 }
 ```
 
