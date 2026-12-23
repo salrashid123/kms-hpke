@@ -27,7 +27,7 @@ func hpkeSuiteID(kemID, kdfID, aeadID uint16) []byte {
 }
 
 // Context holds the HPKE symmetric state derived from KeyScheduleBase.
-type keyContext struct {
+type KeyContext struct {
 	suiteID        []byte
 	aead           cipher.AEAD
 	baseNonce      []byte
@@ -46,7 +46,7 @@ const (
 //		normally, you should not need to use this function; its only added here to account for the lack of XWING support
 //		  https://github.com/golang/go/issues/78591
 //	 most of this code is from https://github.com/FiloSottile/hpke
-func KeyScheduleBase(kem hpke.KEM, kdf hpke.KDF, aead hpke.AEAD, sharedSecret, info []byte) (*keyContext, error) {
+func KeyScheduleBase(kem hpke.KEM, kdf hpke.KDF, aead hpke.AEAD, sharedSecret, info []byte) (*KeyContext, error) {
 	sid := hpkeSuiteID(kem.ID(), kdf.ID(), aead.ID())
 
 	k, err := newHPKEKDF(kdf.ID())
@@ -88,7 +88,7 @@ func KeyScheduleBase(kem hpke.KEM, kdf hpke.KDF, aead hpke.AEAD, sharedSecret, i
 			return k.labeledDerive(sid, expSecret, "sec", []byte(exporterContext), length)
 		}
 
-		return &keyContext{
+		return &KeyContext{
 			aead:      aeade,
 			suiteID:   sid,
 			export:    export,
@@ -154,7 +154,7 @@ func KeyScheduleBase(kem hpke.KEM, kdf hpke.KDF, aead hpke.AEAD, sharedSecret, i
 		return nil, fmt.Errorf("Unsupported aead ID %d", aead.ID())
 	}
 
-	return &keyContext{
+	return &KeyContext{
 		suiteID:        sid,
 		aead:           aeade,
 		baseNonce:      baseNonce,
@@ -162,7 +162,7 @@ func KeyScheduleBase(kem hpke.KEM, kdf hpke.KDF, aead hpke.AEAD, sharedSecret, i
 	}, nil
 }
 
-func (c *keyContext) computeNonce() []byte {
+func (c *KeyContext) computeNonce() []byte {
 	nonce := make([]byte, c.aead.NonceSize())
 	// I2OSP(seq, Nn) puts the 64-bit big-endian counter in the final 8 bytes.
 	binary.BigEndian.PutUint64(nonce[c.aead.NonceSize()-8:], c.seq)
@@ -172,7 +172,7 @@ func (c *keyContext) computeNonce() []byte {
 	return nonce
 }
 
-func (c *keyContext) incrementSeq() {
+func (c *KeyContext) incrementSeq() {
 	if c.seq == math.MaxUint64 {
 		c.exhausted = true
 		return
@@ -182,7 +182,7 @@ func (c *keyContext) incrementSeq() {
 
 // Open decrypts ciphertext with optional associated data and increments seq
 // only on success (RFC 9180 Section 5.2).
-func (c *keyContext) Open(aad, ciphertext []byte) ([]byte, error) {
+func (c *KeyContext) Open(aad, ciphertext []byte) ([]byte, error) {
 	if c.exhausted {
 		return nil, errors.New("hpke: sequence number overflow")
 	}
