@@ -392,7 +392,7 @@ func main() {
 	// 	log.Fatalf("error sealing with sender: %v", err)
 	// }
 
-	// dec, err := gcpkms.OpenWithAAD(enc, *kmsURI, kmsclient, kem, kdf, aead, info, ciphertext, aad)
+	// dec, err := gcpkms.OpenWithAAD(*kmsURI, kmsclient, kem, kdf, aead, enc, info, ciphertext, aad)
 	// if err != nil {
 	// 	log.Fatalf("error opening with recipient: %v", err)
 	// }

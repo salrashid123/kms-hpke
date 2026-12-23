@@ -266,6 +266,7 @@ func TestDirect(t *testing.T) {
 		{name: "mlkem768_hkdfsha256_aesgcm256", keyFile: gcpkmsPublicKey768, keyURI: gcpkmsKeyURI768, kem: hpke.MLKEM768(), kdf: hpke.HKDFSHA256(), aead: hpke.AES256GCM()},
 		{name: "mlkem768_hkdfsha512_aesgcm256", keyFile: gcpkmsPublicKey768, keyURI: gcpkmsKeyURI768, kem: hpke.MLKEM768(), kdf: hpke.HKDFSHA512(), aead: hpke.AES256GCM()},
 		{name: "mlkem768_hkdfsha256_aesgcm128", keyFile: gcpkmsPublicKey768, keyURI: gcpkmsKeyURI768, kem: hpke.MLKEM768(), kdf: hpke.HKDFSHA256(), aead: hpke.AES128GCM()},
+		{name: "mlkem768_hkdfsha256_chachapoly1305", keyFile: gcpkmsPublicKey768, keyURI: gcpkmsKeyURI768, kem: hpke.MLKEM768(), kdf: hpke.HKDFSHA256(), aead: hpke.ChaCha20Poly1305()},
 		{name: "mlkem1024_hkdfsha256_aesgcm256", keyFile: gcpkmsPublicKey1024, keyURI: gcpkmsKeyURI1024, kem: hpke.MLKEM1024(), kdf: hpke.HKDFSHA256(), aead: hpke.AES256GCM()},
 		{name: "xwing768_hkdfsha256_aesgcm256", keyFile: gcpkmsPublicKeyXWING, keyURI: gcpkmsKeyURIXWING, kem: hpke.MLKEM768X25519(), kdf: hpke.HKDFSHA256(), aead: hpke.AES256GCM()},
 	}
@@ -335,6 +336,7 @@ func TestDirectWithAAD(t *testing.T) {
 		{name: "mlkem768_hkdfsha256_aesgcm256", keyFile: gcpkmsPublicKey768, keyURI: gcpkmsKeyURI768, kem: hpke.MLKEM768(), kdf: hpke.HKDFSHA256(), aead: hpke.AES256GCM(), aad: "myaad"},
 		{name: "mlkem768_hkdfsha512_aesgcm256", keyFile: gcpkmsPublicKey768, keyURI: gcpkmsKeyURI768, kem: hpke.MLKEM768(), kdf: hpke.HKDFSHA512(), aead: hpke.AES256GCM(), aad: "myaad"},
 		{name: "mlkem768_hkdfsha256_aesgcm128", keyFile: gcpkmsPublicKey768, keyURI: gcpkmsKeyURI768, kem: hpke.MLKEM768(), kdf: hpke.HKDFSHA256(), aead: hpke.AES128GCM(), aad: "myaad"},
+		{name: "mlkem768_hkdfsha256_chachapoly1305", keyFile: gcpkmsPublicKey768, keyURI: gcpkmsKeyURI768, kem: hpke.MLKEM768(), kdf: hpke.HKDFSHA256(), aead: hpke.ChaCha20Poly1305()},
 		{name: "mlkem1024_hkdfsha256_aesgcm256", keyFile: gcpkmsPublicKey1024, keyURI: gcpkmsKeyURI1024, kem: hpke.MLKEM1024(), kdf: hpke.HKDFSHA256(), aead: hpke.AES256GCM(), aad: "myaad"},
 		{name: "xwing768_hkdfsha256_aesgcm256", keyFile: gcpkmsPublicKeyXWING, keyURI: gcpkmsKeyURIXWING, kem: hpke.MLKEM768X25519(), kdf: hpke.HKDFSHA256(), aead: hpke.AES256GCM(), aad: "myaad"},
 	}
@@ -385,7 +387,7 @@ func TestDirectWithAAD(t *testing.T) {
 			ciphertext, err := sender.Seal([]byte(tc.aad), dataToEncrypt)
 			require.NoError(t, err)
 
-			dec, err := OpenWithAAD(enc, tc.keyURI, kmsclient, kem, kdf, aead, info, ciphertext, []byte(tc.aad))
+			dec, err := OpenWithAAD(tc.keyURI, kmsclient, kem, kdf, aead, enc, info, ciphertext, []byte(tc.aad))
 			require.NoError(t, err)
 			require.True(t, bytes.Equal(dec, dataToEncrypt))
 

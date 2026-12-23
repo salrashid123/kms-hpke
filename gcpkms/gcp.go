@@ -223,7 +223,7 @@ func Open(kmsURI string, kmsClient *kms.KeyManagementClient, kem hpke.KEM, kdf h
 }
 
 // function which directly opens a ciphertext with a recipient context and AAD
-func OpenWithAAD(enc []byte, kmsURI string, kmsClient *kms.KeyManagementClient, kem hpke.KEM, kdf hpke.KDF, aead hpke.AEAD, info []byte, ciphertext []byte, aad []byte) ([]byte, error) {
+func OpenWithAAD(kmsURI string, kmsClient *kms.KeyManagementClient, kem hpke.KEM, kdf hpke.KDF, aead hpke.AEAD, enc []byte, info []byte, ciphertext []byte, aad []byte) ([]byte, error) {
 	var encSize int
 	switch kem.ID() {
 	case hpke.MLKEM768().ID():
