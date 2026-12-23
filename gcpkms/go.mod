@@ -7,7 +7,7 @@ go 1.27.0
 require (
 	cloud.google.com/go/kms v1.37.0
 	github.com/go-openapi/testify/v2 v2.8.2
-	github.com/salrashid123/kms-hpke v0.0.42
+	github.com/salrashid123/kms-hpke v0.0.45
 	golang.org/x/crypto v0.62.0
 	google.golang.org/protobuf v1.36.12
 )

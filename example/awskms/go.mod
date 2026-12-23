@@ -5,7 +5,7 @@ go 1.27.0
 require (
 	github.com/aws/aws-sdk-go-v2/config v1.33.30
 	github.com/aws/aws-sdk-go-v2/service/kms v1.64.1
-	github.com/salrashid123/kms-hpke/awskms v0.0.42
+	github.com/salrashid123/kms-hpke/awskms v0.0.45
 )
 
 require (

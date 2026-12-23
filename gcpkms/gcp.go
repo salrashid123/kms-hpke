@@ -3,6 +3,7 @@ package gcpkms
 import (
 	"context"
 	"crypto"
+	"crypto/cipher"
 	"crypto/hpke"
 
 	"crypto/mlkem"
@@ -203,9 +204,16 @@ func Open(kmsURI string, kmsClient *kms.KeyManagementClient, kem hpke.KEM, kdf h
 	enc, ctPart := ciphertext[:encSize], ciphertext[encSize:]
 
 	ctx := context.Background()
+
+	crc32c := func(data []byte) uint32 {
+		t := crc32.MakeTable(crc32.Castagnoli)
+		return crc32.Checksum(data, t)
+	}
+	ciphertextCRC32C := crc32c(enc)
 	resp, err := kmsClient.Decapsulate(ctx, &kmspb.DecapsulateRequest{
-		Name:       kmsURI,
-		Ciphertext: enc,
+		Name:             kmsURI,
+		Ciphertext:       enc,
+		CiphertextCrc32C: wrapperspb.Int64(int64(ciphertextCRC32C)),
 	})
 	if err != nil {
 		return nil, err
@@ -222,8 +230,27 @@ func Open(kmsURI string, kmsClient *kms.KeyManagementClient, kem hpke.KEM, kdf h
 	return openedFromSS, nil
 }
 
+type rcontext struct {
+	suiteID []byte
+
+	export func(string, uint16) ([]byte, error)
+
+	aead      cipher.AEAD
+	baseNonce []byte
+	// seqNum starts at zero and is incremented for each Seal/Open call.
+	// 64 bits are enough not to overflow for 500 years at 1ns per operation.
+	seqNum uint64
+}
+
+// Recipient is a receiving HPKE context. It is instantiated with a specific KEM
+// decapsulation key (i.e. the secret key), and it is stateful, incrementing the
+// nonce counter for each successful [Recipient.Open] call.
+type Recipient struct {
+	*rcontext
+}
+
 // function which directly opens a ciphertext with a recipient context and AAD
-func OpenWithAAD(kmsURI string, kmsClient *kms.KeyManagementClient, kem hpke.KEM, kdf hpke.KDF, aead hpke.AEAD, enc []byte, info []byte, ciphertext []byte, aad []byte) ([]byte, error) {
+func NewRecipient(enc []byte, kmsURI string, kmsClient *kms.KeyManagementClient, kem hpke.KEM, kdf hpke.KDF, aead hpke.AEAD, info []byte) (*kmshpke.KeyContext, error) {
 	var encSize int
 	switch kem.ID() {
 	case hpke.MLKEM768().ID():
@@ -236,28 +263,24 @@ func OpenWithAAD(kmsURI string, kmsClient *kms.KeyManagementClient, kem hpke.KEM
 		return nil, fmt.Errorf("Unsupported KEM %d", kem.ID())
 	}
 
-	if len(enc) < encSize {
-		return nil, fmt.Errorf("ciphertext too short, expected %d", encSize)
+	if len(enc) != encSize {
+		return nil, fmt.Errorf("enc too short, expected %d, got %d", encSize, len(enc))
 	}
 
-	e, _ := enc[:encSize], enc[encSize:]
-
 	ctx := context.Background()
+	crc32c := func(data []byte) uint32 {
+		t := crc32.MakeTable(crc32.Castagnoli)
+		return crc32.Checksum(data, t)
+	}
+	ciphertextCRC32C := crc32c(enc)
 	resp, err := kmsClient.Decapsulate(ctx, &kmspb.DecapsulateRequest{
-		Name:       kmsURI,
-		Ciphertext: e,
+		Name:             kmsURI,
+		Ciphertext:       enc,
+		CiphertextCrc32C: wrapperspb.Int64(int64(ciphertextCRC32C)),
 	})
 	if err != nil {
 		return nil, err
 	}
-	ctxFromSS, err := kmshpke.KeyScheduleBase(kem, kdf, aead, resp.SharedSecret, info)
-	if err != nil {
-		return nil, err
-	}
 
-	openedFromSS, err := ctxFromSS.Open(aad, ciphertext)
-	if err != nil {
-		return nil, err
-	}
-	return openedFromSS, nil
+	return kmshpke.KeyScheduleBase(kem, kdf, aead, resp.SharedSecret, info)
 }

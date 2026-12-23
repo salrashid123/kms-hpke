@@ -387,8 +387,12 @@ func TestDirectWithAAD(t *testing.T) {
 			ciphertext, err := sender.Seal([]byte(tc.aad), dataToEncrypt)
 			require.NoError(t, err)
 
-			dec, err := OpenWithAAD(tc.keyURI, kmsclient, kem, kdf, aead, enc, info, ciphertext, []byte(tc.aad))
+			rdec, err := NewRecipient(enc, tc.keyURI, kmsclient, kem, kdf, aead, info)
 			require.NoError(t, err)
+
+			dec, err := rdec.Open([]byte(tc.aad), ciphertext)
+			require.NoError(t, err)
+
 			require.True(t, bytes.Equal(dec, dataToEncrypt))
 
 		})

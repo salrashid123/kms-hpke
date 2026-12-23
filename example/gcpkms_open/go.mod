@@ -4,12 +4,11 @@ go 1.27.0
 
 require (
 	cloud.google.com/go/kms v1.37.0
-	github.com/salrashid123/kms-hpke v0.0.42
-	github.com/salrashid123/kms-hpke/gcpkms v0.0.44
+	github.com/salrashid123/kms-hpke v0.0.45
+	github.com/salrashid123/kms-hpke/gcpkms v0.0.45
 )
 
 // replace github.com/salrashid123/kms-hpke/gcpkms => ../../gcpkms
-
 // replace github.com/salrashid123/kms-hpke => ../..
 
 require (
