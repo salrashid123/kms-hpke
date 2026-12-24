@@ -398,6 +398,12 @@ func main() {
 
 ## PEM Key Conversion
 
+
+>>>  note:  this coversion utility will get deprecated once go.1.28 is released
+
+ see [Convert MLKEM PEM public and private keys using go 1.28](https://gist.github.com/salrashid123/4144224e18280ccec14e7d736a205295)
+
+
 The base interface allows for encapsulation/decapsulation and if you wanted a utility to convert the public key between PEM and go formats.  
 
 It doens't make sense for KMS based private keys but I've left the conversion utitites here as an example for non-KMS private keys

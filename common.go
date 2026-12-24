@@ -9,6 +9,9 @@ import (
 	"fmt"
 )
 
+// note:  this coversion utility will get deprecated once go.1.28 is released
+//  see https://gist.github.com/salrashid123/4144224e18280ccec14e7d736a205295
+
 var (
 	MLKEM512_OID   = asn1.ObjectIdentifier{2, 16, 840, 1, 101, 3, 4, 4, 1}
 	MLKEM768_OID   = asn1.ObjectIdentifier{2, 16, 840, 1, 101, 3, 4, 4, 2}
