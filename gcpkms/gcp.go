@@ -40,6 +40,9 @@ func NewDecapsulator(kmsURI string, kmsClient *kms.KeyManagementClient) (crypto.
 		if err != nil {
 			return nil, fmt.Errorf("kms-hpke: error getting KMS Public Key %v", err)
 		}
+		if pk.PublicKey == nil {
+			return nil, fmt.Errorf("kms-hpke: error recalling public key; recalled key is of type %s", pk.Algorithm)
+		}
 		var alg asn1.ObjectIdentifier
 		switch pk.Algorithm {
 		case kmspb.CryptoKeyVersion_ML_KEM_768:
@@ -139,6 +142,11 @@ func NewPublicKey(publicKey []byte, kmsURI string, kmsClient *kms.KeyManagementC
 			PublicKeyFormat: kmspb.PublicKey_NIST_PQC})
 		if err != nil {
 			return nil, fmt.Errorf("kms-hpke: error getting KMS Public Key %v", err)
+		}
+		// might get no error but the public key is invalid (eg, if the key is actually xwing and we requested PublicKeyFormat: kmspb.PublicKey_NIST_PQC )
+		// this should return an api error though...
+		if pk.PublicKey == nil {
+			return nil, fmt.Errorf("kms-hpke: error recalling public key; recalled key is of type %s", pk.Algorithm)
 		}
 		var alg asn1.ObjectIdentifier
 		switch pk.Algorithm {
