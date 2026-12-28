@@ -11,7 +11,7 @@ This library supports various cloud providers KMS where the private key is held 
 * [Google Cloud KMS](https://docs.cloud.google.com/kms/docs/key-encapsulation-mechanisms)
 * [AWS KMS](https://docs.aws.amazon.com/kms/latest/developerguide/pqkeys.html)
 
->> NOTE: this library is note supported by Google
+>> NOTE: this library is not supported by Google
 
 Currently supports
 
@@ -25,7 +25,6 @@ Currently supports
 * [GCP KMS](#gcp-kms)
 * [AWS KMS](#aws-kms)
 * [XWING Hybrid KEM](#xwing-hybrid-kem)
-* [PEM Key Conversion](#pem-key-conversion)
 
 ---
 
@@ -58,13 +57,12 @@ func main() {
 	ctx := context.Background()
 
 	publicKey := "pub-ml-kem-768-public-gcpkms.pem"
-	kmsURI :=  "projects/core-eso/locations/global/keyRings/kem_kr/cryptoKeys/kem_key_1/cryptoKeyVersions/1"
 
 	// first step is to get the hpke.PublicKey from the kem public
 
 	// 1. if you have the raw bytes for the encoded encapsulation key
-	//ek, err := mlkem.NewEncapsulationKey768([]byte("foo"))
-	//hpkePub, err := hpke.NewMLKEMPublicKey(ek)
+	//    ek, err := mlkem.NewEncapsulationKey768([]byte("encap_key_bytes"))
+	//    hpkePub, err := hpke.NewMLKEMPublicKey(ek)
 
 	// 2. if its provided to you in PEM Public KEM key file
 	//    create an hpke.PublicKey extracted from the subjectPublicKeyInfo
@@ -75,6 +73,7 @@ func main() {
 	// 3. if you want, you can recall the hpke.PublicKey using the KMS API
 	kmsclient, err := kms.NewKeyManagementClient(ctx)
 	defer kmsclient.Close()	
+	kmsURI :=  "projects/core-eso/locations/global/keyRings/kem_kr/cryptoKeys/kem_key_1/cryptoKeyVersions/1"	
 	//hpkePub, err := gcpkms.NewPublicKey(nil, kmsURI, kmsclient)
 
 	// encrypt
@@ -374,6 +373,13 @@ func main() {
 	fmt.Printf("CipherText %s\n", base64.StdEncoding.EncodeToString(ct))
 
 	// now decrypt using the same KEM, KDF, AEAD but now use gcpkms.Open()
+	// what this function does is takes the ciphertext (ct), parses it to get the encapsulated and inner encryption data
+	//  encSize = mlkem.CiphertextSize768 + curve25519.PointSize
+	//  enc, ctPart := ct[:encSize], ct[encSize:]
+	// then use kms to decapsulate(enc)
+	// then use that data to run a keyschedule and finally open
+	//  ctxFromSS, err := kmshpke.KeyScheduleBase(kem, kdf, aead, resp.SharedSecret, info)
+	//  openedFromSS, err := ctxFromSS.Open(nil, ctPart)
 
 	recoveredplaintext, err := gcpkms.Open(*kmsURI, kmsclient, kem, kdf, aead, info, ct)
 	fmt.Printf("PlainText: %s\n", string(recoveredplaintext))
@@ -381,81 +387,33 @@ func main() {
 	// with sender and AAD recipient
 
 	// aad := []byte("myaad")
-
 	// enc, sender, err := hpke.NewSender(publicKey, kdf, aead, info)
-
 	// ciphertext, err := sender.Seal(aad, dataToEncrypt)
-
 	// r, err := gcpkms.NewRecipient(enc, *kmsURI, kmsclient, kem, kdf, aead, info)
-
 	// dec, err := r.Open(aad, ciphertext)
-
 	// fmt.Printf("PlainText as recipient: %s\n", string(dec))
 
 }
 ```
 
+Note to get the public key from GCP KMS and save it as PEM format
 
-## PEM Key Conversion
+```bash
+gcloud kms keys versions get-public-key 1 \
+    --key kem_key_3 \
+    --keyring kem_kr \
+    --location global  \
+    --output-file /tmp/xwing_pub.nist \
+    --public-key-format xwing-raw-bytes
 
+{ echo -n "MIIE1DANBgsrBgEEAYPmLYHIegOCBMEA" | base64 -d ; cat /tmp/xwing_pub.nist; } | openssl asn1parse -inform DER -in -
+    0:d=0  hl=4 l=1236 cons: SEQUENCE          
+    4:d=1  hl=2 l=  13 cons: SEQUENCE          
+    6:d=2  hl=2 l=  11 prim: OBJECT            :1.3.6.1.4.1.62253.25722
+   19:d=1  hl=4 l=1217 prim: BIT STRING        
 
->>>  note:  this coversion utility will get deprecated once go.1.28 is released
-
- see [Convert MLKEM PEM public and private keys using go 1.28](https://gist.github.com/salrashid123/4144224e18280ccec14e7d736a205295)
-
-
-The base interface allows for encapsulation/decapsulation and if you wanted a utility to convert the public key between PEM and go formats.  
-
-It doens't make sense for KMS based private keys but I've left the conversion utitites here as an example for non-KMS private keys
-
-- `GetEncapsulationKeyFromSubjectPublicKeyInfoPEM`:  converts a PEM bytes of `SubjectPublicKeyInfo` struct to the raw encapsulation key bytes
-
-```golang
-func GetEncapsulationKeyFromSubjectPublicKeyInfoPEM(in []byte) ([]byte, asn1.ObjectIdentifier, error)
+{
+  printf '\x30\x82\x04\xd4\x30\x0d\x06\x0b\x2b\x06\x01\x04\x01\x83\xe6\x2d\x81\xc9\x1a\x03\x82\x04\xc1\x00'
+  cat /tmp/xwing_pub.nist
+} | openssl base64 -e -A | fold -w 64 | awk 'BEGIN{print "-----BEGIN PUBLIC KEY-----"} {print} END{print "-----END PUBLIC KEY-----"}' > pub-ml-kem-768-xwing-public-gcpkms.pem
 ```
-
-- `GetSubjectPublicKeyInfoPEMFromEncapsulationKey`:  converts encapsulation key bytes to  `SubjectPublicKeyInfo`  PEM bytes
-
-```golang
-func GetSubjectPublicKeyInfoPEMFromEncapsulationKey(in []byte, keyoid asn1.ObjectIdentifier) ([]byte, error)
-```
-
-- `GetDeCapsulationKeyFromPrivateKeyInfoPEM`: converts a PEM bytes of a `PrivateKeyInfo` into a decapsulation key.  The private key PEM **must** be either **seed-only** or **bare-seed**
-
-```golang
-func GetDeCapsulationKeyFromPrivateKeyInfoPEM(in []byte) ([]byte, asn1.ObjectIdentifier, error)
-```
-
-- `GetPrivateKeyInfoPEMFromDecapsulationKey`:  converts decapsulation key bytes to  `PublicKeyInfo`  PEM bytes in **seed-only** format
-
-```golang
-func GetPrivateKeyInfoPEMFromDecapsulationKey(in []byte, keyoid asn1.ObjectIdentifier) ([]byte, error)
-```
-
-```asn1
-SubjectPublicKeyInfo ::= SEQUENCE {
-    algorithm         AlgorithmIdentifier,
-    subjectPublicKey  BIT STRING 
-}
-
-AlgorithmIdentifier ::= SEQUENCE {
-    algorithm         OBJECT IDENTIFIER,
-    parameters        ANY DEFINED BY algorithm OPTIONAL
-}
-
-PrivateKeyInfo ::= SEQUENCE {
-  version                   Version,
-  privateKeyAlgorithm       PrivateKeyAlgorithmIdentifier,
-  privateKey                PrivateKey,
-  attributes                [0] IMPLICIT Attributes OPTIONAL
-}
-
-Version ::= INTEGER
-PrivateKeyAlgorithmIdentifier ::= AlgorithmIdentifier
-PrivateKey ::= OCTET STRING
-Attributes ::= SET OF Attribute
-```
-
-See:
-
-* [Openssl Key Formats](https://github.com/salrashid123/pqc_scratchpad/tree/90f6bbb670adc412f3c5c83b977489c94d967998#openssl-key-formats)

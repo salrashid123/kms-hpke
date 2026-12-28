@@ -3,7 +3,6 @@ package gcpkms
 import (
 	"context"
 	"crypto"
-	"crypto/cipher"
 	"crypto/hpke"
 
 	"crypto/mlkem"
@@ -161,7 +160,7 @@ func NewPublicKey(publicKey []byte, kmsURI string, kmsClient *kms.KeyManagementC
 			},
 		}
 	} else {
-		return nil, fmt.Errorf("kms-hpke: both public and private key cannot be nil")
+		return nil, fmt.Errorf("kms-hpke:  you must specify either the publciKey bytes or the kmsclient and uri")
 	}
 
 	if pukix.Algorithm.Algorithm.Equal(kmshpke.MLKEM768_OID) {
@@ -228,25 +227,6 @@ func Open(kmsURI string, kmsClient *kms.KeyManagementClient, kem hpke.KEM, kdf h
 		return nil, err
 	}
 	return openedFromSS, nil
-}
-
-type rcontext struct {
-	suiteID []byte
-
-	export func(string, uint16) ([]byte, error)
-
-	aead      cipher.AEAD
-	baseNonce []byte
-	// seqNum starts at zero and is incremented for each Seal/Open call.
-	// 64 bits are enough not to overflow for 500 years at 1ns per operation.
-	seqNum uint64
-}
-
-// Recipient is a receiving HPKE context. It is instantiated with a specific KEM
-// decapsulation key (i.e. the secret key), and it is stateful, incrementing the
-// nonce counter for each successful [Recipient.Open] call.
-type Recipient struct {
-	*rcontext
 }
 
 // function which directly opens a ciphertext with a recipient context and AAD
