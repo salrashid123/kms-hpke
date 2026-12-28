@@ -71,6 +71,12 @@ func main() {
 	// use crypto/hpke to encrypt xwing
 	kem, kdf, aead := hpke.MLKEM768X25519(), hpke.HKDFSHA256(), hpke.AES256GCM()
 
+	// if you want, you can get the hpke.PublciKey from kms direct but its preferable to read it from a file
+	// publicKey, err := gcpkms.NewPublicKey(nil, *kmsURI, kmsclient, kmspb.PublicKey_XWING_RAW_BYTES)
+	// if err != nil {
+	// 	log.Fatalf("error getting public key from KMS: %v", err)
+	// }
+
 	publicKey, err := kem.NewPublicKey(pukixFile.PublicKey.Bytes)
 	if err != nil {
 		log.Fatalf("error getting public key: %v", err)
