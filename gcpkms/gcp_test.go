@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	kms "cloud.google.com/go/kms/apiv1"
+	"cloud.google.com/go/kms/apiv1/kmspb"
 	"github.com/go-openapi/testify/v2/require"
 	kmshpke "github.com/salrashid123/kms-hpke"
 )
@@ -248,6 +249,81 @@ func TestGCPKMS1024RemotePublic(t *testing.T) {
 	require.NoError(t, err)
 
 	recoveredplaintext, err := hpke.Open(hpkePriv, kdf, aead, info, ciphertext)
+	require.NoError(t, err)
+
+	require.True(t, bytes.Equal(recoveredplaintext, plaintext))
+}
+
+func TestGCPKMSXWING(t *testing.T) {
+
+	ctx := context.Background()
+
+	pubPEMBytes, err := os.ReadFile(gcpkmsPublicKeyXWING)
+	require.NoError(t, err)
+
+	saJSON := os.Getenv("CICD_SA_JSON")
+
+	tempDir := t.TempDir()
+	filePath := filepath.Join(tempDir, "cert.json")
+
+	err = os.WriteFile(filePath, []byte(saJSON), 0644)
+	require.NoError(t, err)
+
+	os.Setenv("GOOGLE_APPLICATION_CREDENTIALS", filePath)
+
+	kmsclient, err := kms.NewKeyManagementClient(ctx)
+	require.NoError(t, err)
+
+	defer kmsclient.Close()
+
+	encapKey, err := NewPublicKey(pubPEMBytes, "", nil, kmspb.PublicKey_XWING_RAW_BYTES)
+	require.NoError(t, err)
+
+	kdf := hpke.HKDFSHA256()
+	aead := hpke.AES256GCM()
+	info := []byte("my-app-context")
+	plaintext := []byte("secret payload")
+
+	ct, err := hpke.Seal(encapKey, kdf, aead, info, plaintext)
+	require.NoError(t, err)
+
+	recoveredplaintext, err := Open(gcpkmsKeyURIXWING, kmsclient, hpke.MLKEM768X25519(), kdf, aead, info, ct)
+	require.NoError(t, err)
+
+	require.True(t, bytes.Equal(recoveredplaintext, plaintext))
+}
+
+func TestGCPKMSXWINGRemotePublic(t *testing.T) {
+
+	ctx := context.Background()
+
+	saJSON := os.Getenv("CICD_SA_JSON")
+
+	tempDir := t.TempDir()
+	filePath := filepath.Join(tempDir, "cert.json")
+
+	err := os.WriteFile(filePath, []byte(saJSON), 0644)
+	require.NoError(t, err)
+
+	os.Setenv("GOOGLE_APPLICATION_CREDENTIALS", filePath)
+
+	kmsclient, err := kms.NewKeyManagementClient(ctx)
+	require.NoError(t, err)
+
+	defer kmsclient.Close()
+
+	encapKey, err := NewPublicKey(nil, gcpkmsKeyURIXWING, kmsclient, kmspb.PublicKey_XWING_RAW_BYTES)
+	require.NoError(t, err)
+
+	kdf := hpke.HKDFSHA256()
+	aead := hpke.AES256GCM()
+	info := []byte("my-app-context")
+	plaintext := []byte("secret payload")
+
+	ct, err := hpke.Seal(encapKey, kdf, aead, info, plaintext)
+	require.NoError(t, err)
+
+	recoveredplaintext, err := Open(gcpkmsKeyURIXWING, kmsclient, hpke.MLKEM768X25519(), kdf, aead, info, ct)
 	require.NoError(t, err)
 
 	require.True(t, bytes.Equal(recoveredplaintext, plaintext))

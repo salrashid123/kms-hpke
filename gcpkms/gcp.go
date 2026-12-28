@@ -29,7 +29,7 @@ type KMSDecapsulator struct {
 
 // NewDecapsulator returns crypto.Decapsulator which can be used to Open() a KEM ciphertext
 //
-// You must provide the  KMS URI and an initialized  KMS Client
+// You must provide the  KMS URI for an MLKEM (not XWING) key and an initialized  KMS Client
 func NewDecapsulator(kmsURI string, kmsClient *kms.KeyManagementClient) (crypto.Decapsulator, error) {
 	var pukix kmshpke.SubjectPublicKeyInfo
 	if kmsURI != "" && kmsClient != nil {
@@ -121,9 +121,12 @@ func (k *KMSDecapsulator) Decapsulate(kemCipherText []byte) ([]byte, error) {
 
 // NewPublicKey returns hpke.PublicKey which can be used to generate a KEM CipherText and SharedSecret
 //
-//	You must *either* provide the PEM format of an ML-KEM Public Key OR KMSURI and KMS CLient.
-func NewPublicKey(publicKey []byte, kmsURI string, kmsClient *kms.KeyManagementClient) (hpke.PublicKey, error) {
+//	You must *either* provide the PEM format of an ML-KEM or XWING Public Key OR KMSURI and KMS CLient.
+func NewPublicKey(publicKey []byte, kmsURI string, kmsClient *kms.KeyManagementClient, publicKeyFormat ...kmspb.PublicKey_PublicKeyFormat) (hpke.PublicKey, error) {
 	var pukix kmshpke.SubjectPublicKeyInfo
+	if len(publicKeyFormat) == 0 {
+		publicKeyFormat = append(publicKeyFormat, kmspb.PublicKey_NIST_PQC)
+	}
 	if publicKey != nil {
 		pubPEMblock, rest := pem.Decode(publicKey)
 		if len(rest) != 0 {
@@ -137,16 +140,13 @@ func NewPublicKey(publicKey []byte, kmsURI string, kmsClient *kms.KeyManagementC
 		}
 	} else if kmsURI != "" && kmsClient != nil {
 		ctx := context.Background()
-		pk, err := kmsClient.GetPublicKey(ctx, &kmspb.GetPublicKeyRequest{
+		var pk *kmspb.PublicKey
+		var err error
+		pk, err = kmsClient.GetPublicKey(ctx, &kmspb.GetPublicKeyRequest{
 			Name:            kmsURI,
-			PublicKeyFormat: kmspb.PublicKey_NIST_PQC})
+			PublicKeyFormat: publicKeyFormat[0]})
 		if err != nil {
-			return nil, fmt.Errorf("kms-hpke: error getting KMS Public Key %v", err)
-		}
-		// might get no error but the public key is invalid (eg, if the key is actually xwing and we requested PublicKeyFormat: kmspb.PublicKey_NIST_PQC )
-		// this should return an api error though...
-		if pk.PublicKey == nil {
-			return nil, fmt.Errorf("kms-hpke: error recalling public key; recalled key is of type %s", pk.Algorithm)
+			return nil, fmt.Errorf("kms-hpke: error getting KMS Public Key %s", err.Error())
 		}
 		var alg asn1.ObjectIdentifier
 		switch pk.Algorithm {
@@ -154,6 +154,8 @@ func NewPublicKey(publicKey []byte, kmsURI string, kmsClient *kms.KeyManagementC
 			alg = kmshpke.MLKEM768_OID
 		case kmspb.CryptoKeyVersion_ML_KEM_1024:
 			alg = kmshpke.MLKEM1024_OID
+		case kmspb.CryptoKeyVersion_KEM_XWING:
+			alg = kmshpke.XWING_OID
 		default:
 			return nil, fmt.Errorf("kms-hpke: error unsupported algorithm %s", pk.Algorithm)
 		}
@@ -184,6 +186,9 @@ func NewPublicKey(publicKey []byte, kmsURI string, kmsClient *kms.KeyManagementC
 			return nil, fmt.Errorf("kms-hpke: error getting encapsulation key %v", err)
 		}
 		return hpke.NewMLKEMPublicKey(encapKey)
+	} else if pukix.Algorithm.Algorithm.Equal(kmshpke.XWING_OID) {
+		kem := hpke.MLKEM768X25519()
+		return kem.NewPublicKey(pukix.PublicKey.Bytes)
 	} else {
 		return nil, fmt.Errorf("kms-hpke: error unsupported algorithm %s", pukix.Algorithm.Algorithm)
 	}
