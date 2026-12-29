@@ -106,13 +106,9 @@ func KeyScheduleBase(kem hpke.KEM, kdf hpke.KDF, aead hpke.AEAD, sharedSecret, i
 		return nil, err
 	}
 
-	// key_schedule_context = mode (1B) || psk_id_hash (Nh) || info_hash (Nh)
-	ksContext := make([]byte, 0, 1+len(pskIDHash)+len(infoHash))
-	ksContext = append(ksContext, modeBase)
-	ksContext = append(ksContext, pskIDHash...)
+	ksContext := append([]byte{0}, pskIDHash...)
 	ksContext = append(ksContext, infoHash...)
 
-	//secret, err := labeledExtract(sid, kdf, sharedSecret, "secret", nil)
 	secret, err := k.labeledExtract(sid, sharedSecret, "secret", nil)
 	if err != nil {
 		return nil, err

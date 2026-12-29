@@ -198,13 +198,22 @@ func NewPublicKey(publicKey []byte, kmsURI string, kmsClient *kms.KeyManagementC
 func Open(kmsURI string, kmsClient *kms.KeyManagementClient, kem hpke.KEM, kdf hpke.KDF, aead hpke.AEAD, info, ciphertext []byte) ([]byte, error) {
 
 	var encSize int
+	var ct []byte
+	var enc []byte
+
 	switch kem.ID() {
 	case hpke.MLKEM768().ID():
 		encSize = mlkem.CiphertextSize768
+		enc = ciphertext[:mlkem.CiphertextSize768]
+		ct = ciphertext[mlkem.CiphertextSize768:]
 	case hpke.MLKEM1024().ID():
 		encSize = mlkem.CiphertextSize1024
+		enc = ciphertext[:mlkem.CiphertextSize1024]
+		ct = ciphertext[mlkem.CiphertextSize1024:]
 	case hpke.MLKEM768X25519().ID():
 		encSize = mlkem.CiphertextSize768 + curve25519.PointSize
+		enc = ciphertext[:mlkem.CiphertextSize768+curve25519.PointSize]
+		ct = ciphertext[mlkem.CiphertextSize768+curve25519.PointSize:]
 	default:
 		return nil, fmt.Errorf("Unsupported KEM %d", kem.ID())
 	}
@@ -212,8 +221,6 @@ func Open(kmsURI string, kmsClient *kms.KeyManagementClient, kem hpke.KEM, kdf h
 	if len(ciphertext) < encSize {
 		return nil, fmt.Errorf("ciphertext too short, expected %d", encSize)
 	}
-
-	enc, ctPart := ciphertext[:encSize], ciphertext[encSize:]
 
 	ctx := context.Background()
 
@@ -235,7 +242,7 @@ func Open(kmsURI string, kmsClient *kms.KeyManagementClient, kem hpke.KEM, kdf h
 		return nil, err
 	}
 
-	openedFromSS, err := ctxFromSS.Open(nil, ctPart)
+	openedFromSS, err := ctxFromSS.Open(nil, ct)
 	if err != nil {
 		return nil, err
 	}

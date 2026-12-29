@@ -7,7 +7,7 @@ require (
 	github.com/salrashid123/kms-hpke/gcpkms v0.0.46
 )
 
-// replace github.com/salrashid123/kms-hpke/gcpkms => ../../gcpkms
+replace github.com/salrashid123/kms-hpke/gcpkms => ../../gcpkms
 
 require (
 	cloud.google.com/go v0.123.0 // indirect
