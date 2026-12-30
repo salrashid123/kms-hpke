@@ -10,7 +10,6 @@ import (
 	"os"
 
 	kms "cloud.google.com/go/kms/apiv1"
-
 	"github.com/salrashid123/kms-hpke/gcpkms"
 )
 
@@ -38,9 +37,9 @@ func main() {
 	}
 	defer kmsclient.Close()
 
-	hpkePub, err := gcpkms.NewPublicKey(pubPEMBytes, "", nil)
+	hpkePub, err := gcpkms.NewPublicKey(pubPEMBytes, "", nil, hpke.MLKEM768())
 	// or
-	//	hpkePub, err := gcpkms.NewPublicKey(pubPEMBytes, kmsURI, kmsclient)
+	//	hpkePub, err := gcpkms.NewPublicKey(pubPEMBytes, kmsURI, kmsclient, hpke.MLKEM768())
 	if err != nil {
 		panic(err)
 	}
@@ -57,7 +56,7 @@ func main() {
 
 	fmt.Printf("Encapsulated secret %s\n", base64.StdEncoding.EncodeToString(ciphertext))
 
-	decapKey, err := gcpkms.NewDecapsulator(*kmsURI, kmsclient)
+	decapKey, err := gcpkms.NewDecapsulator(*kmsURI, kmsclient, hpke.MLKEM768())
 	if err != nil {
 		panic(err)
 	}

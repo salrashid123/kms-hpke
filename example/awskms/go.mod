@@ -8,6 +8,10 @@ require (
 	github.com/salrashid123/kms-hpke/awskms v0.0.47
 )
 
+replace github.com/salrashid123/kms-hpke/awskms => ../../awskms
+
+replace github.com/salrashid123/kms-hpke => ../../
+
 require (
 	github.com/aws/aws-sdk-go-v2 v1.49.1 // indirect
 	github.com/aws/aws-sdk-go-v2/credentials v1.21.11 // indirect

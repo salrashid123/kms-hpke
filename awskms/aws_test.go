@@ -38,7 +38,7 @@ func TestAWSKMS768(t *testing.T) {
 
 	kmsClient := kms.NewFromConfig(cfg)
 
-	encapKey, err := NewPublicKey(pubPEMBytes, awsconfigkmsKeyURI768, kmsClient)
+	encapKey, err := NewPublicKey(pubPEMBytes, awsconfigkmsKeyURI768, kmsClient, hpke.MLKEM768())
 	require.NoError(t, err)
 
 	kdf := hpke.HKDFSHA256()
@@ -49,7 +49,7 @@ func TestAWSKMS768(t *testing.T) {
 	ciphertext, err := hpke.Seal(encapKey, kdf, aead, info, plaintext)
 	require.NoError(t, err)
 
-	decapKey, err := NewDecapsulator(awsconfigkmsKeyURI768, kmsClient)
+	decapKey, err := NewDecapsulator(awsconfigkmsKeyURI768, kmsClient, hpke.MLKEM768())
 	require.NoError(t, err)
 
 	hpkePriv, err := hpke.NewMLKEMPrivateKey(decapKey)
@@ -79,7 +79,7 @@ func TestAWSKMS768SenderRecipient(t *testing.T) {
 
 	kmsClient := kms.NewFromConfig(cfg)
 
-	encapKey, err := NewPublicKey(pubPEMBytes, awsconfigkmsKeyURI768, kmsClient)
+	encapKey, err := NewPublicKey(pubPEMBytes, awsconfigkmsKeyURI768, kmsClient, hpke.MLKEM768())
 	require.NoError(t, err)
 
 	kdf := hpke.HKDFSHA256()
@@ -94,7 +94,7 @@ func TestAWSKMS768SenderRecipient(t *testing.T) {
 	sciphertext, err := sender.Seal(info, plaintext)
 	require.NoError(t, err)
 
-	decapKey, err := NewDecapsulator(awsconfigkmsKeyURI768, kmsClient)
+	decapKey, err := NewDecapsulator(awsconfigkmsKeyURI768, kmsClient, hpke.MLKEM768())
 	require.NoError(t, err)
 
 	hpkePriv, err := hpke.NewMLKEMPrivateKey(decapKey)
@@ -124,7 +124,7 @@ func TestAWSKMS768RemotePublic(t *testing.T) {
 
 	kmsClient := kms.NewFromConfig(cfg)
 
-	encapKey, err := NewPublicKey(nil, awsconfigkmsKeyURI768, kmsClient)
+	encapKey, err := NewPublicKey(nil, awsconfigkmsKeyURI768, kmsClient, hpke.MLKEM768())
 	require.NoError(t, err)
 
 	kdf := hpke.HKDFSHA256()
@@ -135,7 +135,7 @@ func TestAWSKMS768RemotePublic(t *testing.T) {
 	ciphertext, err := hpke.Seal(encapKey, kdf, aead, info, plaintext)
 	require.NoError(t, err)
 
-	decapKey, err := NewDecapsulator(awsconfigkmsKeyURI768, kmsClient)
+	decapKey, err := NewDecapsulator(awsconfigkmsKeyURI768, kmsClient, hpke.MLKEM768())
 	require.NoError(t, err)
 
 	hpkePriv, err := hpke.NewMLKEMPrivateKey(decapKey)
@@ -165,7 +165,7 @@ func TestAWSKMS1024(t *testing.T) {
 
 	kmsClient := kms.NewFromConfig(cfg)
 
-	encapKey, err := NewPublicKey(pubPEMBytes, awsconfigkmsKeyURI1024, kmsClient)
+	encapKey, err := NewPublicKey(pubPEMBytes, awsconfigkmsKeyURI1024, kmsClient, hpke.MLKEM1024())
 	require.NoError(t, err)
 
 	kdf := hpke.HKDFSHA256()
@@ -176,7 +176,45 @@ func TestAWSKMS1024(t *testing.T) {
 	ciphertext, err := hpke.Seal(encapKey, kdf, aead, info, plaintext)
 	require.NoError(t, err)
 
-	decapKey, err := NewDecapsulator(awsconfigkmsKeyURI1024, kmsClient)
+	decapKey, err := NewDecapsulator(awsconfigkmsKeyURI1024, kmsClient, hpke.MLKEM1024())
+	require.NoError(t, err)
+
+	hpkePriv, err := hpke.NewMLKEMPrivateKey(decapKey)
+	require.NoError(t, err)
+
+	recoveredplaintext, err := hpke.Open(hpkePriv, kdf, aead, info, ciphertext)
+	require.NoError(t, err)
+
+	require.True(t, bytes.Equal(recoveredplaintext, plaintext))
+}
+
+func TestAWSKMS1024RemotePublic(t *testing.T) {
+
+	access_key_id := os.Getenv("CICD_AWS_ACCESS_KEY")
+	access_secret_id := os.Getenv("CICD_AWS_ACCESS_SECRET")
+	aws_region := os.Getenv("CICD_AWS_REGION")
+
+	os.Setenv("AWS_ACCESS_KEY_ID", access_key_id)
+	os.Setenv("AWS_SECRET_ACCESS_KEY", access_secret_id)
+	os.Setenv("AWS_REGION", aws_region)
+
+	cfg, err := config.LoadDefaultConfig(context.TODO())
+	require.NoError(t, err)
+
+	kmsClient := kms.NewFromConfig(cfg)
+
+	encapKey, err := NewPublicKey(nil, awsconfigkmsKeyURI1024, kmsClient, hpke.MLKEM1024())
+	require.NoError(t, err)
+
+	kdf := hpke.HKDFSHA256()
+	aead := hpke.AES256GCM()
+	info := []byte("my-app-context")
+
+	plaintext := []byte("secret payload")
+	ciphertext, err := hpke.Seal(encapKey, kdf, aead, info, plaintext)
+	require.NoError(t, err)
+
+	decapKey, err := NewDecapsulator(awsconfigkmsKeyURI1024, kmsClient, hpke.MLKEM1024())
 	require.NoError(t, err)
 
 	hpkePriv, err := hpke.NewMLKEMPrivateKey(decapKey)

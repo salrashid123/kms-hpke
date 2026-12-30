@@ -24,8 +24,15 @@ type KMSDecapsulator struct {
 // NewDecapsulator returns crypto.Decapsulator which can be used to Open() a KEM ciphertext
 //
 // You must provide the  KMS URI and an initialized  KMS Client
-func NewDecapsulator(kmsURI string, kmsClient *kms.Client) (crypto.Decapsulator, error) {
+func NewDecapsulator(kmsURI string, kmsClient *kms.Client, kem hpke.KEM) (crypto.Decapsulator, error) {
 	var pukix kmshpke.SubjectPublicKeyInfo
+
+	switch kem.ID() {
+	case hpke.MLKEM768().ID(), hpke.MLKEM1024().ID():
+	default:
+		return nil, fmt.Errorf("kms-hpke: error unsupported KEMID %v", kem.ID())
+	}
+
 	if kmsURI != "" && kmsClient != nil {
 		ctx := context.Background()
 
@@ -33,25 +40,31 @@ func NewDecapsulator(kmsURI string, kmsClient *kms.Client) (crypto.Decapsulator,
 			KeyId: &kmsURI,
 		})
 		if err != nil {
-			return nil, fmt.Errorf("go-pqc-wrapping: error getting KMS Public Key %v", err)
+			return nil, fmt.Errorf("kms-hpke:  error getting KMS Public Key %v", err)
 		}
 		_, err = asn1.Unmarshal(pk.PublicKey, &pukix)
 		if err != nil {
-			return nil, fmt.Errorf("go-pqc-wrapping: error unmarshalling subjectPublcKeyInfo %v", err)
+			return nil, fmt.Errorf("kms-hpke:  error unmarshalling subjectPublcKeyInfo %v", err)
 		}
 	} else {
-		return nil, fmt.Errorf("kms-hpke: both public and private key cannot be nil")
+		return nil, fmt.Errorf("kms-hpke:  both kmeUIR and kmsClient must be specified")
 	}
 
 	var e crypto.Encapsulator
 	var err error
 	if pukix.Algorithm.Algorithm.Equal(kmshpke.MLKEM768_OID) {
+		if kem.ID() != hpke.MLKEM768().ID() {
+			return nil, fmt.Errorf("kms-hpke: kem id from public key is not MLKEM768")
+		}
 		e, err = mlkem.NewEncapsulationKey768(pukix.PublicKey.Bytes)
 		if err != nil {
 			return nil, fmt.Errorf("kms-hpke: both public and private key cannot be nil")
 		}
 
 	} else if pukix.Algorithm.Algorithm.Equal(kmshpke.MLKEM1024_OID) {
+		if kem.ID() != hpke.MLKEM1024().ID() {
+			return nil, fmt.Errorf("kms-hpke: kem id from public key is not MLKEM1024")
+		}
 		e, err = mlkem.NewEncapsulationKey1024(pukix.PublicKey.Bytes)
 		if err != nil {
 			return nil, fmt.Errorf("kms-hpke: both public and private key cannot be nil")
@@ -90,8 +103,14 @@ func (k *KMSDecapsulator) Decapsulate(kemCipherText []byte) ([]byte, error) {
 // NewPublicKey returns hpke.PublicKey which can be used to generate a KEM CipherText and SharedSecret
 //
 //	You must *either* provide the PEM format of an ML-KEM Public Key OR KMSURI and KMS CLient.
-func NewPublicKey(publicKey []byte, kmsURI string, kmsClient *kms.Client) (hpke.PublicKey, error) {
+func NewPublicKey(publicKey []byte, kmsURI string, kmsClient *kms.Client, kem hpke.KEM) (hpke.PublicKey, error) {
 	var pukix kmshpke.SubjectPublicKeyInfo
+	switch kem.ID() {
+	case hpke.MLKEM768().ID(), hpke.MLKEM1024().ID():
+	default:
+		return nil, fmt.Errorf("kms-hpke: error unsupported KEMID %v", kem.ID())
+	}
+
 	if publicKey != nil {
 		pubPEMblock, rest := pem.Decode(publicKey)
 		if len(rest) != 0 {
@@ -110,11 +129,11 @@ func NewPublicKey(publicKey []byte, kmsURI string, kmsClient *kms.Client) (hpke.
 			KeyId: &kmsURI,
 		})
 		if err != nil {
-			return nil, fmt.Errorf("go-pqc-wrapping: error getting KMS Public Key %v", err)
+			return nil, fmt.Errorf("kms-hpke: error getting KMS Public Key %v", err)
 		}
 		_, err = asn1.Unmarshal(pk.PublicKey, &pukix)
 		if err != nil {
-			return nil, fmt.Errorf("go-pqc-wrapping: error unmarshalling subjectPublcKeyInfo %v", err)
+			return nil, fmt.Errorf("kms-hpke: error unmarshalling subjectPublcKeyInfo %v", err)
 		}
 
 	} else {
@@ -122,6 +141,9 @@ func NewPublicKey(publicKey []byte, kmsURI string, kmsClient *kms.Client) (hpke.
 	}
 
 	if pukix.Algorithm.Algorithm.Equal(kmshpke.MLKEM768_OID) {
+		if kem.ID() != hpke.MLKEM768().ID() {
+			return nil, fmt.Errorf("kms-hpke: kem id from public key is not MLKEM768")
+		}
 		encapKey, err := mlkem.NewEncapsulationKey768(pukix.PublicKey.Bytes)
 		if err != nil {
 			return nil, fmt.Errorf("kms-hpke: error getting encapsulation key %v", err)
@@ -129,6 +151,9 @@ func NewPublicKey(publicKey []byte, kmsURI string, kmsClient *kms.Client) (hpke.
 		return hpke.NewMLKEMPublicKey(encapKey)
 
 	} else if pukix.Algorithm.Algorithm.Equal(kmshpke.MLKEM1024_OID) {
+		if kem.ID() != hpke.MLKEM1024().ID() {
+			return nil, fmt.Errorf("kms-hpke: kem id from public key is not MLKEM1024")
+		}
 		encapKey, err := mlkem.NewEncapsulationKey1024(pukix.PublicKey.Bytes)
 		if err != nil {
 			return nil, fmt.Errorf("kms-hpke: error getting encapsulation key %v", err)

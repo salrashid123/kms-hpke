@@ -68,13 +68,13 @@ func main() {
 	//    create an hpke.PublicKey extracted from the subjectPublicKeyInfo
 
 	pubPEMBytes, err := os.ReadFile(publicKey)
-	hpkePub, err := gcpkms.NewPublicKey(pubPEMBytes, "", nil)	
+	hpkePub, err := gcpkms.NewPublicKey(pubPEMBytes, "", nil, hpke.MLKEM768())
 
 	// 3. if you want, you can recall the hpke.PublicKey using the KMS API
 	kmsclient, err := kms.NewKeyManagementClient(ctx)
 	defer kmsclient.Close()	
 	kmsURI :=  "projects/core-eso/locations/global/keyRings/kem_kr/cryptoKeys/kem_key_1/cryptoKeyVersions/1"	
-	//hpkePub, err := gcpkms.NewPublicKey(nil, kmsURI, kmsclient)
+	//hpkePub, err := gcpkms.NewPublicKey(nil, kmsURI, kmsclient,  hpke.MLKEM768())
 
 	// encrypt
 	kdf := hpke.HKDFSHA256()
@@ -88,7 +88,7 @@ func main() {
 	fmt.Printf("Encrypted: %s\n", base64.StdEncoding.EncodeToString(ciphertext))
 
 	// decrypt
-	decapKey, err := gcpkms.NewDecapsulator(kmsURI, kmsclient)
+	decapKey, err := gcpkms.NewDecapsulator(kmsURI, kmsclient, hpke.MLKEM768())
 
 	hpkePriv, err := hpke.NewMLKEMPrivateKey(decapKey)
 
@@ -150,9 +150,9 @@ The full example would be
 	defer kmsclient.Close()
 
 	// Encrypt
-	hpkePub, err := gcpkms.NewPublicKey(pubPEMBytes, "", nil)
+	hpkePub, err := gcpkms.NewPublicKey(pubPEMBytes, "", nil, hpke.MLKEM768())
 	// or retrieve the KMS public key via API
-	//hpkePub, err := gcpkms.NewPublicKey(nil, kmsURI, kmsclient)
+	//hpkePub, err := gcpkms.NewPublicKey(nil, kmsURI, kmsclient, hpke.MLKEM768())
 
 	kdf := hpke.HKDFSHA256()
 	aead := hpke.AES256GCM()
@@ -165,7 +165,7 @@ The full example would be
 	fmt.Printf("Encrypted %s\n", base64.StdEncoding.EncodeToString(ciphertext))
 
 	// Decrypt
-	decapKey, err := gcpkms.NewDecapsulator(kmsURI, kmsclient)
+	decapKey, err := gcpkms.NewDecapsulator(kmsURI, kmsclient, hpke.MLKEM768())
 
 	hpkePriv, err := hpke.NewMLKEMPrivateKey(decapKey)
 
@@ -182,7 +182,7 @@ If you want to use a `Sender/Recipient`:
 	kmsclient, err := kms.NewKeyManagementClient(ctx)
 	defer kmsclient.Close()
 
-	hpkePub, err := gcpkms.NewPublicKey(pubPEMBytes, "", nil)
+	hpkePub, err := gcpkms.NewPublicKey(pubPEMBytes, "", nil, hpke.MLKEM768())
 
 	kdf := hpke.HKDFSHA256()
 	aead := hpke.AES256GCM()
@@ -291,7 +291,7 @@ func main() {
 
 	fmt.Println(string(pubPEMBytes))
 
-	hpkePub, err := awskms.NewPublicKey(pubPEMBytes, "", nil)
+	hpkePub, err := awskms.NewPublicKey(pubPEMBytes, "", nil, hpke.MLKEM768())
 
 	kdf := hpke.HKDFSHA256()
 	aead := hpke.AES256GCM()
@@ -302,7 +302,7 @@ func main() {
 
 	fmt.Printf("Encrypted %s\n", base64.StdEncoding.EncodeToString(ciphertext))
 
-	decapKey, err := awskms.NewDecapsulator(kmsURI, kmsClient)
+	decapKey, err := awskms.NewDecapsulator(kmsURI, kmsClient, hpke.MLKEM768())
 
 	hpkePriv, err := hpke.NewMLKEMPrivateKey(decapKey)
 

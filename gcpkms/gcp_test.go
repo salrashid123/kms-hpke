@@ -11,7 +11,6 @@ import (
 	"testing"
 
 	kms "cloud.google.com/go/kms/apiv1"
-	"cloud.google.com/go/kms/apiv1/kmspb"
 	"github.com/go-openapi/testify/v2/require"
 	kmshpke "github.com/salrashid123/kms-hpke"
 )
@@ -49,7 +48,7 @@ func TestGCPKMS768(t *testing.T) {
 
 	defer kmsclient.Close()
 
-	encapKey, err := NewPublicKey(pubPEMBytes, gcpkmsKeyURI768, kmsclient)
+	encapKey, err := NewPublicKey(pubPEMBytes, gcpkmsKeyURI768, kmsclient, hpke.MLKEM768())
 	require.NoError(t, err)
 
 	kdf := hpke.HKDFSHA256()
@@ -60,7 +59,7 @@ func TestGCPKMS768(t *testing.T) {
 	ciphertext, err := hpke.Seal(encapKey, kdf, aead, info, plaintext)
 	require.NoError(t, err)
 
-	decapKey, err := NewDecapsulator(gcpkmsKeyURI768, kmsclient)
+	decapKey, err := NewDecapsulator(gcpkmsKeyURI768, kmsclient, hpke.MLKEM768())
 	require.NoError(t, err)
 
 	hpkePriv, err := hpke.NewMLKEMPrivateKey(decapKey)
@@ -94,7 +93,7 @@ func TestGCPKMS768SenderRecipient(t *testing.T) {
 
 	defer kmsclient.Close()
 
-	encapKey, err := NewPublicKey(pubPEMBytes, gcpkmsKeyURI768, kmsclient)
+	encapKey, err := NewPublicKey(pubPEMBytes, gcpkmsKeyURI768, kmsclient, hpke.MLKEM768())
 	require.NoError(t, err)
 
 	kdf := hpke.HKDFSHA256()
@@ -110,7 +109,7 @@ func TestGCPKMS768SenderRecipient(t *testing.T) {
 	sciphertext, err := sender.Seal(aad, plaintext)
 	require.NoError(t, err)
 
-	decapKey, err := NewDecapsulator(gcpkmsKeyURI768, kmsclient)
+	decapKey, err := NewDecapsulator(gcpkmsKeyURI768, kmsclient, hpke.MLKEM768())
 	require.NoError(t, err)
 
 	hpkePriv, err := hpke.NewMLKEMPrivateKey(decapKey)
@@ -144,7 +143,7 @@ func TestGCPKMS768RemotePublic(t *testing.T) {
 
 	defer kmsclient.Close()
 
-	encapKey, err := NewPublicKey(nil, gcpkmsKeyURI768, kmsclient)
+	encapKey, err := NewPublicKey(nil, gcpkmsKeyURI768, kmsclient, hpke.MLKEM768())
 	require.NoError(t, err)
 
 	kdf := hpke.HKDFSHA256()
@@ -155,7 +154,7 @@ func TestGCPKMS768RemotePublic(t *testing.T) {
 	ciphertext, err := hpke.Seal(encapKey, kdf, aead, info, plaintext)
 	require.NoError(t, err)
 
-	decapKey, err := NewDecapsulator(gcpkmsKeyURI768, kmsclient)
+	decapKey, err := NewDecapsulator(gcpkmsKeyURI768, kmsclient, hpke.MLKEM768())
 	require.NoError(t, err)
 
 	hpkePriv, err := hpke.NewMLKEMPrivateKey(decapKey)
@@ -189,7 +188,7 @@ func TestGCPKMS1024(t *testing.T) {
 
 	defer kmsclient.Close()
 
-	encapKey, err := NewPublicKey(pubPEMBytes, gcpkmsKeyURI768, kmsclient)
+	encapKey, err := NewPublicKey(pubPEMBytes, gcpkmsKeyURI768, kmsclient, hpke.MLKEM1024())
 	require.NoError(t, err)
 
 	kdf := hpke.HKDFSHA256()
@@ -200,7 +199,7 @@ func TestGCPKMS1024(t *testing.T) {
 	ciphertext, err := hpke.Seal(encapKey, kdf, aead, info, plaintext)
 	require.NoError(t, err)
 
-	decapKey, err := NewDecapsulator(gcpkmsKeyURI1024, kmsclient)
+	decapKey, err := NewDecapsulator(gcpkmsKeyURI1024, kmsclient, hpke.MLKEM1024())
 	require.NoError(t, err)
 
 	hpkePriv, err := hpke.NewMLKEMPrivateKey(decapKey)
@@ -231,7 +230,7 @@ func TestGCPKMS1024RemotePublic(t *testing.T) {
 
 	defer kmsclient.Close()
 
-	encapKey, err := NewPublicKey(nil, gcpkmsKeyURI1024, kmsclient)
+	encapKey, err := NewPublicKey(nil, gcpkmsKeyURI1024, kmsclient, hpke.MLKEM1024())
 	require.NoError(t, err)
 
 	kdf := hpke.HKDFSHA256()
@@ -242,7 +241,7 @@ func TestGCPKMS1024RemotePublic(t *testing.T) {
 	ciphertext, err := hpke.Seal(encapKey, kdf, aead, info, plaintext)
 	require.NoError(t, err)
 
-	decapKey, err := NewDecapsulator(gcpkmsKeyURI1024, kmsclient)
+	decapKey, err := NewDecapsulator(gcpkmsKeyURI1024, kmsclient, hpke.MLKEM1024())
 	require.NoError(t, err)
 
 	hpkePriv, err := hpke.NewMLKEMPrivateKey(decapKey)
@@ -276,7 +275,7 @@ func TestGCPKMSXWING(t *testing.T) {
 
 	defer kmsclient.Close()
 
-	encapKey, err := NewPublicKey(pubPEMBytes, "", nil, kmspb.PublicKey_XWING_RAW_BYTES)
+	encapKey, err := NewPublicKey(pubPEMBytes, "", nil, hpke.MLKEM768X25519())
 	require.NoError(t, err)
 
 	kdf := hpke.HKDFSHA256()
@@ -312,7 +311,7 @@ func TestGCPKMSXWINGRemotePublic(t *testing.T) {
 
 	defer kmsclient.Close()
 
-	encapKey, err := NewPublicKey(nil, gcpkmsKeyURIXWING, kmsclient, kmspb.PublicKey_XWING_RAW_BYTES)
+	encapKey, err := NewPublicKey(nil, gcpkmsKeyURIXWING, kmsclient, hpke.MLKEM768X25519())
 	require.NoError(t, err)
 
 	kdf := hpke.HKDFSHA256()
