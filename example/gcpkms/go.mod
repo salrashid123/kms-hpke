@@ -4,11 +4,11 @@ go 1.27.0
 
 require (
 	cloud.google.com/go/kms v1.37.0
-	github.com/salrashid123/kms-hpke/gcpkms v0.0.47
+	github.com/salrashid123/kms-hpke/gcpkms v0.0.48
 )
 
-replace github.com/salrashid123/kms-hpke/gcpkms => ../../gcpkms
-replace github.com/salrashid123/kms-hpke => ../../
+// replace github.com/salrashid123/kms-hpke/gcpkms => ../../gcpkms
+// replace github.com/salrashid123/kms-hpke => ../../
 
 require (
 	cloud.google.com/go v0.123.0 // indirect
@@ -24,7 +24,7 @@ require (
 	github.com/google/s2a-go v0.1.11 // indirect
 	github.com/googleapis/enterprise-certificate-proxy v0.3.25 // indirect
 	github.com/googleapis/gax-go/v2 v2.27.1 // indirect
-	github.com/salrashid123/kms-hpke v0.0.47 // indirect
+	github.com/salrashid123/kms-hpke v0.0.48 // indirect
 	go.opentelemetry.io/auto/sdk v1.2.1 // indirect
 	go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc v0.67.0 // indirect
 	go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.69.0 // indirect
