@@ -60,21 +60,35 @@ func main() {
 
 	// first step is to get the hpke.PublicKey from the kem public
 
-	// 1. if you have the raw bytes for the encoded encapsulation key
-	//    ek, err := mlkem.NewEncapsulationKey768([]byte("encap_key_bytes"))
-	//    hpkePub, err := hpke.NewMLKEMPublicKey(ek)
+	// first encrypt with the public key and construct an hpke.PublicKey
 
-	// 2. if its provided to you in PEM Public KEM key file
-	//    create an hpke.PublicKey extracted from the subjectPublicKeyInfo
+	// 1.  if you have the MLKEM public PEM key
+	pubPEMBytes, err := os.ReadFile(*publicKey)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println(string(pubPEMBytes))
 
-	pubPEMBytes, err := os.ReadFile(publicKey)
+	// 1a:  parse the private key directly using upstream go
+	//    requires go 1.28+
+
+	// block, _ := pem.Decode(pubPEMBytes)
+	// pub, err := x509.ParsePKIXPublicKey(block.Bytes)
+	// encapsulator, ok := pub.(crypto.Encapsulator)
+	// hpkePub, err := hpke.NewMLKEMPublicKey(encapsulator)
+
+	// 1b: or read the public key using gcpkms.NewPublicKey
+	//    this returns hpke.PublicKey
 	hpkePub, err := gcpkms.NewPublicKey(pubPEMBytes, "", nil, hpke.MLKEM768())
 
-	// 3. if you want, you can recall the hpke.PublicKey using the KMS API
+	// 1c:  you can also get an hpke.PublicKey via the KMS uri
 	kmsclient, err := kms.NewKeyManagementClient(ctx)
-	defer kmsclient.Close()	
-	kmsURI :=  "projects/core-eso/locations/global/keyRings/kem_kr/cryptoKeys/kem_key_1/cryptoKeyVersions/1"	
-	//hpkePub, err := gcpkms.NewPublicKey(nil, kmsURI, kmsclient,  hpke.MLKEM768())
+	defer kmsclient.Close()
+	// hpkePub, err := gcpkms.NewPublicKey(nil, *kmsURI, kmsclient, hpke.MLKEM768())
+
+	// 1c. Finally, if you have the raw bytes for the encoded encapsulation key
+	//    ek, err := mlkem.NewEncapsulationKey768([]byte("encap_key_bytes"))
+	//    hpkePub, err := hpke.NewMLKEMPublicKey(ek)
 
 	// encrypt
 	kdf := hpke.HKDFSHA256()
